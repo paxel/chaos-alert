@@ -1,6 +1,6 @@
 import 'package:chaos_alert/src/results.dart';
 import 'package:chaos_core/chaos_core.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// A failed night, by wrong picks or, on the typing quiz, by typos.

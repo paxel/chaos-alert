@@ -17,7 +17,7 @@ import 'package:chaos_alert/src/night_screens.dart';
 import 'package:chaos_alert/src/platform.dart';
 import 'package:chaos_alert/src/timeline_screen.dart';
 import 'package:chaos_core/chaos_core.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
