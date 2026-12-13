@@ -49,9 +49,10 @@ app keeps count of how well you remembered.
   six hours before bedtime. Lying awake for a while? The word waits: the
   nag still comes and asks *Want the word now?*, or tap *Show the word*
   when you're ready to sleep.
-- **A word for the night** — say *Yes* and you get one English word: a
-  less common one, or a simple one if you pick *Simple* in Settings. It's
-  shown once. Remember it.
+- **A word for the night** — say *Yes* and you get one word, shown once
+  with its language. Remember it. Settings picks the lists it comes from,
+  as many as you like: English (simple or less common), German (simple or
+  hard), Latin and French; each night takes a random one of them.
 - **The chaos alarm** — every ring picks something random: an alarm sound,
   a notification sound, a song from your music starting somewhere in its
   first half, a sound from a folder you picked, or a mix of instruments the
@@ -130,5 +131,7 @@ alarms and playback (`flutter analyze && flutter test`). The full
 specification is [issue #1](https://github.com/paxel/chaos-alert/issues/1).
 
 *License:* Apache-2.0 or MIT, at your option ([LICENSE-APACHE](LICENSE-APACHE),
-[LICENSE-MIT](LICENSE-MIT)). The word list comes from SCOWL and 12dicts; see
+[LICENSE-MIT](LICENSE-MIT)). The English word lists come from SCOWL and
+12dicts; the German, Latin and French ones from Lexique, FrequencyWords,
+Wiktionary and the DCC Latin Core Vocabulary, under CC BY-SA 4.0; see
 [assets/WORDS-LICENSE.txt](assets/WORDS-LICENSE.txt).
