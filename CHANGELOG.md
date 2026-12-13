@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [0.9.0]
+## [1.0.0]
 
 ### Internal
 - Flutter packages to their newest releases (package_info_plus 10.2.2, url_launcher 6.3.3, sqlite3 3.9.2 in the core, test 1.33.0 and the indirect packages) ([chaos-1000](https://github.com/paxel/chaos-alert/issues/17)).
