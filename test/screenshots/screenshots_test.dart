@@ -150,7 +150,7 @@ void main() {
     final c = Controller(
       store: store,
       platform: FakePlatform(),
-      words: words,
+      lists: {WordList.lessCommon: words},
       nagLines: const [_nagLine],
       clock: () => now ?? _now,
       random: Random(3),

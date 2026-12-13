@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_en.dart';
@@ -77,8 +77,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -86,9 +85,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -208,11 +205,11 @@ abstract class AppLocalizations {
   /// **'{successes} right, {failures} wrong in total'**
   String failureTotals(int successes, int failures);
 
-  /// No description provided for @failureStrip.
+  /// No description provided for @resultsTitle.
   ///
   /// In en, this message translates to:
-  /// **'Last 30 nights'**
-  String get failureStrip;
+  /// **'Results'**
+  String get resultsTitle;
 
   /// No description provided for @failureHint.
   ///
@@ -427,7 +424,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsWordsSimple.
   ///
   /// In en, this message translates to:
-  /// **'Simple'**
+  /// **'English, simple'**
   String get settingsWordsSimple;
 
   /// No description provided for @settingsWordsSimpleHint.
@@ -439,7 +436,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsWordsLessCommon.
   ///
   /// In en, this message translates to:
-  /// **'Less common'**
+  /// **'English, less common'**
   String get settingsWordsLessCommon;
 
   /// No description provided for @settingsWordsLessCommonHint.
@@ -447,6 +444,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Rarer words. The harder ones.'**
   String get settingsWordsLessCommonHint;
+
+  /// No description provided for @settingsWordsGermanSimple.
+  ///
+  /// In en, this message translates to:
+  /// **'German, simple'**
+  String get settingsWordsGermanSimple;
+
+  /// No description provided for @settingsWordsGermanSimpleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Common German words.'**
+  String get settingsWordsGermanSimpleHint;
+
+  /// No description provided for @settingsWordsGermanHard.
+  ///
+  /// In en, this message translates to:
+  /// **'German, hard'**
+  String get settingsWordsGermanHard;
+
+  /// No description provided for @settingsWordsGermanHardHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Rarer German words.'**
+  String get settingsWordsGermanHardHint;
+
+  /// No description provided for @settingsWordsLatin.
+  ///
+  /// In en, this message translates to:
+  /// **'Latin'**
+  String get settingsWordsLatin;
+
+  /// No description provided for @settingsWordsLatinHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Common Latin words.'**
+  String get settingsWordsLatinHint;
+
+  /// No description provided for @settingsWordsFrench.
+  ///
+  /// In en, this message translates to:
+  /// **'French'**
+  String get settingsWordsFrench;
+
+  /// No description provided for @settingsWordsFrenchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Common French words.'**
+  String get settingsWordsFrenchHint;
+
+  /// No description provided for @languageEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get languageEnglish;
+
+  /// No description provided for @languageGerman.
+  ///
+  /// In en, this message translates to:
+  /// **'German'**
+  String get languageGerman;
+
+  /// No description provided for @languageLatin.
+  ///
+  /// In en, this message translates to:
+  /// **'Latin'**
+  String get languageLatin;
+
+  /// No description provided for @languageFrench.
+  ///
+  /// In en, this message translates to:
+  /// **'French'**
+  String get languageFrench;
 
   /// No description provided for @settingsQuiz.
   ///
@@ -699,6 +768,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Month'**
   String get timelineMonth;
+
+  /// No description provided for @timelineYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Year'**
+  String get timelineYear;
 
   /// No description provided for @timelinePrevious.
   ///

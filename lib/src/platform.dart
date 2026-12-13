@@ -225,7 +225,9 @@ class ChannelAlarmPlatform implements AlarmPlatform {
 
   @override
   Future<List<PlatformEvent>> drainEvents() async {
-    final raw = await _channel.invokeListMethod<Map>('drainEvents') ?? const [];
+    final raw =
+        await _channel.invokeListMethod<Map<Object?, Object?>>('drainEvents') ??
+        const [];
     final events = <PlatformEvent>[];
     for (final m in raw) {
       final at = DateTime.fromMillisecondsSinceEpoch(m['at'] as int);
@@ -271,7 +273,9 @@ class ChannelAlarmPlatform implements AlarmPlatform {
 
   @override
   Future<List<Sound>> sounds() async {
-    final raw = await _channel.invokeListMethod<Map>('sounds') ?? const [];
+    final raw =
+        await _channel.invokeListMethod<Map<Object?, Object?>>('sounds') ??
+        const [];
     return [
       for (final m in raw)
         if (SoundGroup.values.asNameMap()[m['group']] case final group?)
@@ -342,7 +346,9 @@ class ChannelAlarmPlatform implements AlarmPlatform {
 
   @override
   Future<List<LogEntry>> readLog() async {
-    final raw = await _channel.invokeListMethod<Map>('readLog') ?? const [];
+    final raw =
+        await _channel.invokeListMethod<Map<Object?, Object?>>('readLog') ??
+        const [];
     return [
       for (final m in raw)
         LogEntry(

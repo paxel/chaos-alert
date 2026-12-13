@@ -83,9 +83,6 @@ class NightRecord {
   Duration get asleepFor => awakeAt.difference(asleepAt);
 }
 
-/// How many results the strip on the failure page shows.
-const stripLength = 30;
-
 /// The failure streak at which the hint appears.
 const hintStreak = 5;
 
@@ -95,7 +92,8 @@ class QuizStats {
     required this.streak,
     required this.failures,
     required this.successes,
-    required this.strip,
+    this.month,
+    this.monthNights = const [],
   });
 
   /// [records] in any order.
@@ -116,14 +114,17 @@ class QuizStats {
           break;
       }
     }
-    final strip = sorted
-        .skip(sorted.length > stripLength ? sorted.length - stripLength : 0)
-        .toList();
+    final last = sorted.lastOrNull?.morning;
+    final month = last == null ? null : DateTime(last.year, last.month);
     return QuizStats(
       streak: streak,
       failures: failures,
       successes: successes,
-      strip: strip,
+      month: month,
+      monthNights: [
+        for (final r in sorted)
+          if (DateTime(r.morning.year, r.morning.month) == month) r,
+      ],
     );
   }
 
@@ -133,8 +134,11 @@ class QuizStats {
   final int failures;
   final int successes;
 
-  /// The last [stripLength] nights, oldest first.
-  final List<NightRecord> strip;
+  /// The month of the newest night, its first day; null without nights.
+  final DateTime? month;
+
+  /// The nights of [month], oldest first.
+  final List<NightRecord> monthNights;
 
   /// Whether the "get it checked" hint belongs on this failure page: only
   /// on the failure that makes the streak reach [hintStreak], so once per
@@ -148,6 +152,8 @@ class TimelineSummary {
     this.averageInBed,
     this.averageAsleep,
     this.averageBedtime,
+    this.bedtimeMinute,
+    this.endMinute,
   });
 
   factory TimelineSummary.of(Iterable<NightRecord> records) {
@@ -163,14 +169,28 @@ class TimelineSummary {
             .reduce((a, b) => a + b) ~/
         list.length;
     final minutes = (fromNoon + 720) % 1440;
+    // Counted from midnight of each night's morning, like a time axis, so
+    // a bedtime before and one after midnight average right.
+    int offset(DateTime Function(NightRecord) of) =>
+        list
+            .map((r) => of(r).difference(r.morning).inMinutes)
+            .reduce((a, b) => a + b) ~/
+        list.length;
     return TimelineSummary(
       averageInBed: average((r) => r.inBed),
       averageAsleep: average((r) => r.asleepFor),
       averageBedtime: ClockTime(minutes ~/ 60, minutes % 60),
+      bedtimeMinute: offset((r) => r.bedtime),
+      endMinute: offset((r) => r.end),
     );
   }
 
   final Duration? averageInBed;
   final Duration? averageAsleep;
   final ClockTime? averageBedtime;
+
+  /// The average bedtime and the average end of a night, in minutes from
+  /// midnight of its morning; negative is the evening before.
+  final int? bedtimeMinute;
+  final int? endMinute;
 }

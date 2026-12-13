@@ -8,6 +8,7 @@ import 'about_screen.dart';
 import 'alarm_screens.dart';
 import 'controller.dart';
 import 'night_screens.dart';
+import 'results.dart';
 import 'setup_screen.dart';
 import 'settings_screen.dart';
 import 'timeline_screen.dart';
@@ -48,7 +49,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _wordNow() async {
     final word = await _c.wordNow();
     if (!mounted || word == null) return;
-    _open(() => WordScreen(word: word));
+    _open(() => WordScreen(word: word, language: _c.tonightsLanguage));
   }
 
   String _moment(BuildContext context, DateTime t) {
@@ -163,6 +164,13 @@ class _HomeScreenState extends State<HomeScreen> {
                 leading: const Icon(Icons.timeline),
                 title: Text(t.timelineTitle),
                 onTap: () => _open(() => TimelineScreen(controller: _c)),
+              ),
+              ListTile(
+                leading: const Icon(Icons.calendar_month),
+                title: Text(t.resultsTitle),
+                onTap: () => _open(
+                  () => ResultsScreen(nights: _c.nights, today: _c.clock()),
+                ),
               ),
               ListTile(
                 leading: const Icon(Icons.settings),

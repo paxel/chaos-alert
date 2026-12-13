@@ -1,146 +1,84 @@
-# A tag publishes: signed split APKs, the GitHub Release and the shared
-# F-Droid repository. A push to a release/** branch, or a manual run
-# without publish, is the dry run: everything is built, nothing leaves
-# GitHub.
+name: Release
+
+# A release: the gate first, then the repository's own build jobs, then provenance, then the
+# GitHub release with every file. A `v*` tag runs it:
 #
-# The gate stops a release on a failing test, a known vulnerability in a
-# lockfile (OSV-Scanner), an open high or critical CodeQL alert on the
-# tagged commit's branch, or coverage below tool/coverage-floors.txt.
+#   version        the tag's version
+#   gate           paxel/gates release-gate.yml: no open code-scanning, secret-scanning or
+#                  SonarQube Cloud finding that code-scanning-ignores.toml does not accept, no
+#                  known vulnerability and no licence outside the allowlist in a lockfile, a
+#                  CHANGELOG section for the version, every check the ruleset requires passed
+#   build-android  the tag is the pubspec version; signed split APKs (arm, arm64), refused
+#                  when signed with the debug key, uploaded as the artifact dist-android
+#   fdroid         the arm64 APK, the store listing and What's new (tool/whats_new.py) into
+#                  the shared F-Droid repository paxel/fdroid
+#   provenance     paxel/gates provenance.yml: a source SBOM, a provenance attestation for
+#                  every file of the dist-* artifacts and its Sigstore bundle
+#   publish        the GitHub release with those files, notes from the CHANGELOG section
 #
-# One-time setup (repository secrets):
+# Repository secrets:
+#   GATES_ALERTS_TOKEN — fine-grained, Secret scanning alerts: read (the gate)
 #   ANDROID_KEYSTORE_BASE64 / ANDROID_KEYSTORE_PASSWORD — chaos-alert's own
 #                 signing keystore (key alias chaos-alert)
 #   FDROID_KEYSTORE_BASE64 / FDROID_KEYSTORE_PASS — the shared F-Droid
 #                 repository key, the same as cat(a)log's
 #   CHANNEL_PAT — PAT with push access to paxel/fdroid
-name: Release
-
 on:
   push:
-    branches: ["release/**"]
     tags: ["v*"]
-  workflow_dispatch:
-    inputs:
-      tag:
-        description: "Release tag (e.g. v0.1.0)"
-        required: true
-      publish:
-        description: "Publish (release, F-Droid); off = dry run"
-        type: boolean
-        default: false
 
-env:
-  RELEASE_TAG: ${{ github.event.inputs.tag || github.ref_name }}
-  PUBLISH: ${{ github.ref_type == 'tag' || github.event.inputs.publish == 'true' }}
-
-# Read-only by default; a job that writes asks for more itself.
 permissions:
   contents: read
 
 jobs:
+  version:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - id: v
+        run: echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+
   gate:
-    name: Gate
-    runs-on: ubuntu-latest
+    needs: version
+    uses: paxel/gates/.github/workflows/release-gate.yml@a013f8be12f5a9be272ab306b5643f3fb2d7604f # v1.6.2
     permissions:
       contents: read
       security-events: read
-    steps:
-      # The full history, so the code-scanning step finds the branches
-      # that hold the tagged commit.
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-      # The same scan as CI's: a known vulnerability in a lockfile stops
-      # the release; an unmaintained notice is listed only.
-      # Exits 1 on any finding, unmaintained notices too; the next step
-      # decides from the results, and fails when there are none.
-      - name: osv-scanner
-        continue-on-error: true
-        uses: google/osv-scanner-action/osv-scanner-action@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
-        with:
-          scan-args: |-
-            --format=json
-            --output-file=osv-results.json
-            --recursive
-            ./
-      - name: No known vulnerability (unmaintained notices reported only)
-        run: python3 tool/osv_gate.py osv-results.json
-      # CodeQL analyses branches, not tags: every open alert on a branch
-      # that holds this commit is listed, and one of severity high or
-      # critical (security severity, or rule severity error) stops the
-      # release. A branch CodeQL never analysed is skipped; none analysed
-      # at all stops it too.
-      - name: No open high or critical code-scanning alert
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          sha=$(git rev-parse HEAD)
-          branches=$(git branch -r --contains "$sha" --format='%(refname:lstrip=3)' | grep -vx HEAD || true)
-          analysed=0
-          blocking=0
-          for b in $branches; do
-            if ! gh api --paginate "repos/$GITHUB_REPOSITORY/code-scanning/alerts?ref=refs/heads/$b&state=open&per_page=100" \
-              --jq '.[] | [(.rule.security_severity_level // "-"), .rule.severity, .rule.id, .most_recent_instance.location.path, .html_url] | @tsv' \
-              > "$RUNNER_TEMP/alerts.tsv" 2> "$RUNNER_TEMP/error.txt"; then
-              if grep -q 'no analysis found' "$RUNNER_TEMP/error.txt"; then
-                echo "$b: not analysed by CodeQL, skipped"
-                continue
-              fi
-              cat "$RUNNER_TEMP/error.txt" >&2
-              exit 1
-            fi
-            analysed=$((analysed + 1))
-            echo "Open code-scanning alerts on $b (security severity, severity, rule, file, link):"
-            cat "$RUNNER_TEMP/alerts.tsv"
-            n=$(awk -F'\t' '$1 == "high" || $1 == "critical" || $2 == "error"' "$RUNNER_TEMP/alerts.tsv" | wc -l)
-            echo "$n of them high or critical"
-            blocking=$((blocking + n))
-          done
-          [ "$analysed" -gt 0 ] || { echo "no CodeQL analysis on any branch that holds $sha" >&2; exit 1; }
-          [ "$blocking" -eq 0 ] || { echo "$blocking open high or critical code-scanning alerts" >&2; exit 1; }
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
-        with:
-          channel: stable
-          cache: true
-      - name: Tag and pubspec version agree
-        if: env.PUBLISH == 'true'
-        run: |
-          ver=$(grep -m1 '^version:' pubspec.yaml | sed -E 's/version: *//; s/\+.*//')
-          tag=${RELEASE_TAG#v}
-          [ "$ver" = "$tag" ] || { echo "tag v$tag != pubspec version $ver" >&2; exit 1; }
-      - name: Core — analyze and test
-        working-directory: packages/chaos_core
-        run: |
-          dart pub get
-          dart analyze --fatal-infos
-          dart test
-      - name: App — analyze and test
-        run: |
-          flutter pub get
-          flutter analyze --fatal-infos
-          flutter test
-      # Coverage floors: the Dart core and the Flutter app below their
-      # floor in tool/coverage-floors.txt stop the release. A floor that
-      # rose is raised there on the runner only; raise it with a local run
-      # of tool/coverage.sh and commit it.
-      - name: Coverage floors — Dart core and Flutter app
-        run: tool/coverage.sh dart-core flutter-app
+      pull-requests: read
+      checks: read
+    with:
+      version: ${{ needs.version.outputs.version }}
+    secrets:
+      alerts-token: ${{ secrets.GATES_ALERTS_TOKEN }}
 
   build-android:
     name: Android APKs
-    needs: gate
-    runs-on: ubuntu-latest
+    needs: [version, gate]
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Tag and pubspec version agree
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          ver=$(grep -m1 '^version:' pubspec.yaml | sed -E 's/version: *//; s/\+.*//')
+          [ "$ver" = "$VERSION" ] || { echo "::error::tag v$VERSION != pubspec version $ver"; exit 1; }
       # The keystore was made with Java 25, whose PKCS12 protection (PBMAC1)
       # older Java reads as "keystore password was incorrect".
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: '25'
+      - name: Flutter version from .fvmrc
+        id: flutter
+        run: echo "version=$(python3 -c 'import json; print(json.load(open(".fvmrc"))["flutter"])')" >> "$GITHUB_OUTPUT"
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           channel: stable
+          flutter-version: ${{ steps.flutter.outputs.version }}
           cache: true
       # The password never passes through the shell or key.properties:
       # Gradle reads it from the environment as it is.
@@ -150,7 +88,7 @@ jobs:
         run: |
           printf '%s' "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/upload.jks"
           printf 'storeFile=%s\nkeyAlias=chaos-alert\n' "$RUNNER_TEMP/upload.jks" > android/key.properties
-      - run: flutter pub get
+      - run: flutter pub get --enforce-lockfile
       - name: Build split APKs
         env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -167,31 +105,32 @@ jobs:
             fi
           done
       - name: Rename artifacts
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
         run: |
-          v="${RELEASE_TAG#v}"
-          v="${v#release/}"
           d=build/app/outputs/flutter-apk
           mkdir -p dist
-          mv "$d/app-arm64-v8a-release.apk"   "dist/chaos-alert-$v-android-arm64-v8a.apk"
-          mv "$d/app-armeabi-v7a-release.apk" "dist/chaos-alert-$v-android-armeabi-v7a.apk"
+          mv "$d/app-arm64-v8a-release.apk"   "dist/chaos-alert-$VERSION-android-arm64-v8a.apk"
+          mv "$d/app-armeabi-v7a-release.apk" "dist/chaos-alert-$VERSION-android-armeabi-v7a.apk"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: android
-          path: dist/*
+          name: dist-android
+          path: dist/
+          if-no-files-found: error
 
   fdroid:
     name: F-Droid repo
-    needs: build-android
-    if: github.ref_type == 'tag' || github.event.inputs.publish == 'true'
-    runs-on: ubuntu-latest
+    needs: [version, build-android]
+    runs-on: ubuntu-24.04
     steps:
       # The listing (texts, images, F-Droid fields) and the changelog.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: app
+          persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: android
+          name: dist-android
           path: apks
       - name: Install fdroidserver
         run: pip install --quiet fdroidserver
@@ -200,8 +139,9 @@ jobs:
           GH_TOKEN: ${{ secrets.CHANNEL_PAT }}
           KEYSTORE_B64: ${{ secrets.FDROID_KEYSTORE_BASE64 }}
           KEYSTORE_PASS: ${{ secrets.FDROID_KEYSTORE_PASS }}
+          VERSION: ${{ needs.version.outputs.version }}
         run: |
-          v="${RELEASE_TAG#v}"
+          v="$VERSION"
           git config --global user.name "chaos-alert-release-bot"
           git config --global user.email "taum@tuta.io"
           git clone "https://x-access-token:${GH_TOKEN}@github.com/paxel/fdroid.git" channel
@@ -255,35 +195,45 @@ jobs:
           git commit -m "chaos-alert $v"
           git push
 
-  release:
-    name: GitHub Release
+  provenance:
     needs: build-android
-    if: github.ref_type == 'tag' || github.event.inputs.publish == 'true'
-    runs-on: ubuntu-latest
+    uses: paxel/gates/.github/workflows/provenance.yml@a013f8be12f5a9be272ab306b5643f3fb2d7604f # v1.6.2
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    with:
+      name: chaos-alert
+      tag: ${{ github.ref_name }}
+      artifacts: dist-*
+
+  publish:
+    needs: [version, provenance]
+    runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Everything provenance.yml hands back: the APKs of dist-android, the source SBOM and the
+      # Sigstore bundle.
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: android
+          name: release-files
           path: dist
       - name: Release notes from the CHANGELOG section
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
         run: |
-          ver=${RELEASE_TAG#v}
-          awk -v ver="$ver" '
+          awk -v ver="$VERSION" '
             $0 ~ "^## \\[" ver "\\]" { grab = 1; next }
             grab && (/^## \[/ || /^---/) { exit }
             grab { print }
           ' CHANGELOG.md > notes.md
-          [ -s notes.md ] || echo "Release $ver." > notes.md
-      - name: Create release (a rerun updates instead of failing)
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
-            gh release edit "$RELEASE_TAG" --title "chaos-alert $RELEASE_TAG" --notes-file notes.md
-            gh release upload "$RELEASE_TAG" dist/* --clobber
-          else
-            gh release create "$RELEASE_TAG" --title "chaos-alert $RELEASE_TAG" --notes-file notes.md dist/*
-          fi
+          [ -s notes.md ] || { echo "::error::CHANGELOG.md has no section for $VERSION"; exit 1; }
+      - uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
+        with:
+          name: chaos-alert ${{ github.ref_name }}
+          body_path: notes.md
+          files: dist/*

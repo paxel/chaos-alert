@@ -169,8 +169,7 @@ class QuizOutcome {
 class Engine {
   Engine({
     required this.store,
-    required this.words,
-    this.simpleWords = const [],
+    required this.lists,
     this.nagLines = const [],
     required this.clock,
     Random? random,
@@ -178,12 +177,9 @@ class Engine {
 
   final Store store;
 
-  /// The less common words.
-  final List<String> words;
-
-  /// The simple words, for the "Words" setting; empty falls back to
-  /// [words].
-  final List<String> simpleWords;
+  /// The words of each list the "Words" setting can select; a list that
+  /// is missing or empty is never drawn from.
+  final Map<WordList, List<String>> lists;
 
   /// What a nag says above its question; a nag without lines says nothing.
   final List<String> nagLines;
@@ -536,15 +532,18 @@ class Engine {
     final state = _load(t);
     final night = _bedtimeNight(state, t);
     if (night == null || night.word != null) return null;
-    final simple =
-        store.loadSettings().words == WordList.simple && simpleWords.isNotEmpty;
-    final word = simple
-        ? state.simpleDeck.next(simpleWords, _random)
-        : state.deck.next(words, _random);
+    // A random selected list, every list as likely, then that list's next
+    // word.
+    final selected = _filled(store.loadSettings().words);
+    final list = selected.length == 1
+        ? selected.single
+        : selected[_random.nextInt(selected.length)];
+    final word = state.deck(list).next(lists[list]!, _random);
     night
       ..bedtime ??= t
       ..asleep = t
       ..word = word
+      ..list = list
       ..nagSnoozedUntil = null;
     _save(state);
     return word;
@@ -622,7 +621,7 @@ class Engine {
       return;
     }
     // The wrong options come from the word's own list.
-    final words = simpleWords.contains(word) ? simpleWords : this.words;
+    final words = _listOf(night, word);
     switch (store.loadSettings().quiz) {
       case QuizForm.word:
         night.options = quizOptions(word, words, _random);
@@ -764,6 +763,37 @@ class Engine {
       _save(state);
     }
   }
+
+  /// The lists of [wanted] that have words, else every list that has.
+  List<WordList> _filled(Set<WordList> wanted) {
+    bool filled(WordList l) => lists[l]?.isNotEmpty ?? false;
+    final selected = [
+      for (final l in WordList.values)
+        if (wanted.contains(l) && filled(l)) l,
+    ];
+    if (selected.isNotEmpty) return selected;
+    final any = [
+      for (final l in WordList.values)
+        if (filled(l)) l,
+    ];
+    if (any.isEmpty) throw StateError('no word list has words');
+    return any;
+  }
+
+  /// The words of the list [word] came from; for a night from before the
+  /// lists were pooled, the first list holding it, else the selected ones.
+  List<String> _listOf(OpenNight night, String word) {
+    if (lists[night.list] case final words? when words.isNotEmpty) {
+      return words;
+    }
+    for (final l in WordList.values) {
+      if (lists[l]?.contains(word) ?? false) return lists[l]!;
+    }
+    return [for (final l in _filled(store.loadSettings().words)) ...lists[l]!];
+  }
+
+  /// The list tonight's word came from; null before the word was shown.
+  WordList? tonightsList() => _load(_now).night?.list;
 
   /// The state as of [t]: a word nobody was asked about within a day is
   /// gone, and the night with it.

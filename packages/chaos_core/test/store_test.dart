@@ -14,7 +14,7 @@ void contract(String name, Store Function() open) {
     test('settings start at their defaults and round-trip', () {
       expect(store.loadSettings().sleepLength, const Duration(hours: 8));
       expect(store.loadSettings().quiz, QuizForm.letters);
-      expect(store.loadSettings().words, WordList.lessCommon);
+      expect(store.loadSettings().words, {WordList.lessCommon});
       store.saveSettings(
         const Settings(
           sleepLength: Duration(hours: 7, minutes: 30),
@@ -25,7 +25,7 @@ void contract(String name, Store Function() open) {
           mediumVolume: 0.7,
           chime: false,
           quiz: QuizForm.brokenTeeth,
-          words: WordList.simple,
+          words: {WordList.simple, WordList.latin},
           alarmSounds: false,
           notificationSounds: false,
           songs: false,
@@ -45,7 +45,7 @@ void contract(String name, Store Function() open) {
       expect(s.mediumVolume, 0.7);
       expect(s.chime, isFalse);
       expect(s.quiz, QuizForm.brokenTeeth);
-      expect(s.words, WordList.simple);
+      expect(s.words, {WordList.simple, WordList.latin});
       expect(s.alarmSounds, isFalse);
       expect(s.notificationSounds, isFalse);
       expect(s.songs, isFalse);
@@ -144,6 +144,8 @@ void contract(String name, Store Function() open) {
           awake: DateTime(2026, 10, 6, 5, 10),
           firstRing: DateTime(2026, 10, 6, 6, 30),
           nagSnoozedUntil: DateTime(2026, 10, 5, 22, 40),
+          word: 'Bahnhof',
+          list: WordList.germanSimple,
           options: ['a', 'b', 'c', 'd'],
           rounds: [
             ['a', 'b', 'c', 'd'],
@@ -157,8 +159,10 @@ void contract(String name, Store Function() open) {
         ),
         alarmSnoozes: {3: DateTime(2026, 10, 6, 6, 39)},
         lastRing: {3: DateTime(2026, 10, 6, 6, 30)},
-        deck: WordDeck(order: [2, 0, 1], cursor: 1),
-        simpleDeck: WordDeck(order: [0, 1], cursor: 1),
+        decks: {
+          WordList.lessCommon: WordDeck(order: [2, 0, 1], cursor: 1),
+          WordList.french: WordDeck(order: [0, 1], cursor: 1),
+        },
         lineDeck: WordDeck(order: [1, 0], cursor: 2),
         setupDone: true,
         overlayAsked: true,
@@ -167,6 +171,8 @@ void contract(String name, Store Function() open) {
       store.saveState(state);
       final s = store.loadState();
       expect(s.night!.nagSnoozedUntil, DateTime(2026, 10, 5, 22, 40));
+      expect(s.night!.word, 'Bahnhof');
+      expect(s.night!.list, WordList.germanSimple);
       expect(s.night!.bedtime, DateTime(2026, 10, 5, 21));
       expect(s.night!.asleep, DateTime(2026, 10, 5, 22, 50));
       expect(s.night!.awake, DateTime(2026, 10, 6, 5, 10));
@@ -182,10 +188,10 @@ void contract(String name, Store Function() open) {
       expect(s.night!.wrongPicks, ['b']);
       expect(s.alarmSnoozes, {3: DateTime(2026, 10, 6, 6, 39)});
       expect(s.lastRing, {3: DateTime(2026, 10, 6, 6, 30)});
-      expect(s.deck.order, [2, 0, 1]);
-      expect(s.deck.cursor, 1);
-      expect(s.simpleDeck.order, [0, 1]);
-      expect(s.simpleDeck.cursor, 1);
+      expect(s.deck(WordList.lessCommon).order, [2, 0, 1]);
+      expect(s.deck(WordList.lessCommon).cursor, 1);
+      expect(s.deck(WordList.french).order, [0, 1]);
+      expect(s.deck(WordList.french).cursor, 1);
       expect(s.night!.nagLine, 'Go to bed.');
       expect(s.lineDeck.order, [1, 0]);
       expect(s.lineDeck.cursor, 2);
@@ -318,6 +324,46 @@ void main() {
     expect(quizAfter('{}'), QuizForm.letters);
   });
 
+  test('the one word list chosen before 1.0.0 becomes the one selected', () {
+    final dir = Directory.systemTemp.createTempSync('chaos_words');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final path = '${dir.path}/chaos.db';
+    SqliteStore.open(path).close();
+    Set<WordList> wordsAfter(String settings) {
+      sqlite3.open(path)
+        ..execute("insert or replace into kv values ('settings', ?)", [
+          settings,
+        ])
+        ..close();
+      final store = SqliteStore.open(path);
+      final words = store.loadSettings().words;
+      store.close();
+      return words;
+    }
+
+    expect(wordsAfter('{"words": "simple"}'), {WordList.simple});
+    expect(wordsAfter('{"words": "lessCommon"}'), {WordList.lessCommon});
+    expect(wordsAfter('{"words": []}'), {WordList.lessCommon});
+    expect(wordsAfter('{"words": ["gone", "latin"]}'), {WordList.latin});
+  });
+
+  test('an engine state from before 1.0.0 keeps both decks', () {
+    final state = EngineState.fromJson({
+      'deck': {
+        'order': [2, 0, 1],
+        'cursor': 1,
+      },
+      'simpleDeck': {
+        'order': [1, 0],
+        'cursor': 2,
+      },
+      'night': {'plannedBedtime': '2026-10-05T22:30:00.000', 'word': 'verdict'},
+    });
+    expect(state.deck(WordList.lessCommon).order, [2, 0, 1]);
+    expect(state.deck(WordList.simple).cursor, 2);
+    expect(state.night!.list, isNull);
+  });
+
   test('settings saved before the sound sources have every source on', () {
     final dir = Directory.systemTemp.createTempSync('chaos_sources');
     addTearDown(() => dir.deleteSync(recursive: true));
@@ -353,7 +399,7 @@ void main() {
     );
     final word = Engine(
       store: store,
-      words: words,
+      lists: {WordList.lessCommon: words},
       clock: () => now,
       random: Random(1),
     ).wordNow()!;
@@ -362,7 +408,11 @@ void main() {
     store = SqliteStore.open(path);
     addTearDown(store.close);
     now = DateTime(2026, 10, 6, 6, 30);
-    final engine = Engine(store: store, words: words, clock: () => now);
+    final engine = Engine(
+      store: store,
+      lists: {WordList.lessCommon: words},
+      clock: () => now,
+    );
     engine.ring(alarm.id);
     expect(engine.screenFor(alarm.id).options, contains(word));
     expect(engine.answer(alarm.id, word)!.correct, isTrue);

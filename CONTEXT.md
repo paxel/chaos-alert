@@ -114,7 +114,7 @@ _Avoid_: sleep goal, sleep duration
 ### Word and quiz
 
 **Word**:
-The English word shown once at bedtime, to be recalled at the morning's quiz; from the simple or the less common list, as the "Words" setting says.
+The word shown once at bedtime, with its list's language, to be recalled at the morning's quiz; from one of the lists the "Words" setting selects (English simple or less common, German simple or hard, Latin, French), each night a random one of them, every list as likely.
 _Avoid_: night word, secret word
 
 **Quiz**:
@@ -138,7 +138,7 @@ The hardest quiz: the night's word typed into a field, one try; up to two typos 
 _Avoid_: spelling quiz, free-text quiz
 
 **Distractor**:
-A wrong option in the quiz. In the word quiz, one looks like the word and the other two are random; in the letter quiz, each is the beginning of another word that shares the letters found so far, or random letters when too few such words exist; in the broken teeth quiz, all three are random words of the same length that differ from the word in at least one shown letter.
+A wrong option in the quiz, always from the list the word came from. In the word quiz, one looks like the word and the other two are random; in the letter quiz, each is the beginning of another word that shares the letters found so far, or random letters when too few such words exist; in the broken teeth quiz, all three are random words of the same length that differ from the word in at least one shown letter.
 _Avoid_: decoy, wrong answer
 
 ### Quiz results

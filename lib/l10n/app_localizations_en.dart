@@ -82,7 +82,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get failureStrip => 'Last 30 nights';
+  String get resultsTitle => 'Results';
 
   @override
   String get failureHint =>
@@ -192,17 +192,53 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsWords => 'Words';
 
   @override
-  String get settingsWordsSimple => 'Simple';
+  String get settingsWordsSimple => 'English, simple';
 
   @override
   String get settingsWordsSimpleHint =>
       'Common words, easier to picture and remember.';
 
   @override
-  String get settingsWordsLessCommon => 'Less common';
+  String get settingsWordsLessCommon => 'English, less common';
 
   @override
   String get settingsWordsLessCommonHint => 'Rarer words. The harder ones.';
+
+  @override
+  String get settingsWordsGermanSimple => 'German, simple';
+
+  @override
+  String get settingsWordsGermanSimpleHint => 'Common German words.';
+
+  @override
+  String get settingsWordsGermanHard => 'German, hard';
+
+  @override
+  String get settingsWordsGermanHardHint => 'Rarer German words.';
+
+  @override
+  String get settingsWordsLatin => 'Latin';
+
+  @override
+  String get settingsWordsLatinHint => 'Common Latin words.';
+
+  @override
+  String get settingsWordsFrench => 'French';
+
+  @override
+  String get settingsWordsFrenchHint => 'Common French words.';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get languageGerman => 'German';
+
+  @override
+  String get languageLatin => 'Latin';
+
+  @override
+  String get languageFrench => 'French';
 
   @override
   String get settingsQuiz => 'Quiz';
@@ -358,6 +394,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get timelineMonth => 'Month';
+
+  @override
+  String get timelineYear => 'Year';
 
   @override
   String get timelinePrevious => 'Earlier';

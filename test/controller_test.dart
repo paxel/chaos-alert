@@ -22,7 +22,7 @@ void main() {
     c = Controller(
       store: MemoryStore()..saveSettings(const Settings(quiz: QuizForm.word)),
       platform: platform,
-      words: words,
+      lists: {WordList.lessCommon: words},
       clock: () => now,
       random: Random(1),
     );
@@ -96,7 +96,7 @@ void main() {
         store: MemoryStore(),
         platform: platform,
         clips: clips,
-        words: words,
+        lists: {WordList.lessCommon: words},
         clock: () => now,
         random: Random(1),
       );

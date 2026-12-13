@@ -1,3 +1,4 @@
+import 'model.dart';
 import 'words.dart';
 
 /// The night between the first nag (or "I'm in bed") and the end of the
@@ -12,6 +13,7 @@ class OpenNight {
     this.awake,
     this.firstRing,
     this.word,
+    this.list,
     this.nagSnoozedUntil,
     this.options,
     this.rounds,
@@ -35,6 +37,10 @@ class OpenNight {
     awake: _time(json['awake']),
     firstRing: _time(json['firstRing']),
     word: json['word'] as String?,
+    list: switch (json['list']) {
+      final String name => WordList.values.asNameMap()[name],
+      _ => null,
+    },
     nagSnoozedUntil: _time(json['nagSnoozedUntil']),
     options: (json['options'] as List?)?.cast<String>().toList(),
     rounds: (json['rounds'] as List?)
@@ -72,6 +78,10 @@ class OpenNight {
 
   /// The word shown at [asleep].
   String? word;
+
+  /// The list [word] came from; null for a word shown before the lists
+  /// could be pooled.
+  WordList? list;
 
   /// When the snoozed nag comes back.
   DateTime? nagSnoozedUntil;
@@ -125,6 +135,7 @@ class OpenNight {
     'awake': awake?.toIso8601String(),
     'firstRing': firstRing?.toIso8601String(),
     'word': word,
+    'list': list?.name,
     'nagSnoozedUntil': nagSnoozedUntil?.toIso8601String(),
     'options': options,
     'rounds': rounds,
@@ -143,16 +154,14 @@ class EngineState {
     this.night,
     Map<int, DateTime>? alarmSnoozes,
     Map<int, DateTime>? lastRing,
-    WordDeck? deck,
-    WordDeck? simpleDeck,
+    Map<WordList, WordDeck>? decks,
     WordDeck? lineDeck,
     this.setupDone = false,
     this.overlayAsked = false,
     this.pendingHint = false,
   }) : alarmSnoozes = alarmSnoozes ?? {},
        lastRing = lastRing ?? {},
-       deck = deck ?? WordDeck(),
-       simpleDeck = simpleDeck ?? WordDeck(),
+       decks = decks ?? {},
        lineDeck = lineDeck ?? WordDeck();
 
   factory EngineState.fromJson(Map<String, Object?> json) {
@@ -161,8 +170,7 @@ class EngineState {
       night: night == null ? null : OpenNight.fromJson(night),
       alarmSnoozes: _times(json['alarmSnoozes']),
       lastRing: _times(json['lastRing']),
-      deck: _deck(json['deck']),
-      simpleDeck: _deck(json['simpleDeck']),
+      decks: _decks(json),
       lineDeck: _deck(json['lineDeck']),
       setupDone: json['setupDone'] as bool? ?? false,
       overlayAsked: json['overlayAsked'] as bool? ?? false,
@@ -177,10 +185,12 @@ class EngineState {
 
   /// Alarm id to the moment it last started ringing.
   final Map<int, DateTime> lastRing;
-  final WordDeck deck;
 
-  /// The simple words, worked through like the less common ones.
-  final WordDeck simpleDeck;
+  /// Each word list's own deck, made on first use.
+  final Map<WordList, WordDeck> decks;
+
+  /// The deck of [list].
+  WordDeck deck(WordList list) => decks.putIfAbsent(list, WordDeck.new);
 
   /// The nag lines, worked through like the words.
   final WordDeck lineDeck;
@@ -205,12 +215,27 @@ class EngineState {
     'lastRing': {
       for (final e in lastRing.entries) '${e.key}': e.value.toIso8601String(),
     },
-    'deck': {'order': deck.order, 'cursor': deck.cursor},
-    'simpleDeck': {'order': simpleDeck.order, 'cursor': simpleDeck.cursor},
+    'decks': {
+      for (final e in decks.entries)
+        e.key.name: {'order': e.value.order, 'cursor': e.value.cursor},
+    },
     'lineDeck': {'order': lineDeck.order, 'cursor': lineDeck.cursor},
     'setupDone': setupDone,
     'overlayAsked': overlayAsked,
     'pendingHint': pendingHint,
+  };
+}
+
+/// The decks by list; before the lists were pooled, the less common deck
+/// was "deck" and the simple one "simpleDeck".
+Map<WordList, WordDeck> _decks(Map<String, Object?> json) {
+  final names = WordList.values.asNameMap();
+  return {
+    WordList.lessCommon: ?_deck(json['deck']),
+    WordList.simple: ?_deck(json['simpleDeck']),
+    for (final e
+        in ((json['decks'] as Map<String, Object?>?) ?? const {}).entries)
+      ?names[e.key]: ?_deck(e.value),
   };
 }
 

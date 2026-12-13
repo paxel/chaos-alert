@@ -52,7 +52,7 @@ void main() {
     });
   });
 
-  test('the strip holds the last 30 nights, oldest first', () {
+  test('the month is the newest night\'s, with its nights oldest first', () {
     final results = [
       for (var i = 0; i < 25; i++) s,
       for (var i = 0; i < 10; i++) f,
@@ -67,11 +67,13 @@ void main() {
           result: results[i],
         ),
     ].reversed;
-    final strip = QuizStats.of(records).strip;
-    expect(strip, hasLength(30));
-    expect(strip.first.result, s);
-    expect(strip.last.result, f);
-    expect(strip.where((r) => r.result == f), hasLength(10));
+    // Mornings from 2 September to 6 October.
+    final stats = QuizStats.of(records);
+    expect(stats.month, DateTime(2026, 10));
+    expect(stats.monthNights, hasLength(6));
+    expect(stats.monthNights.first.morning, DateTime(2026, 10, 1));
+    expect(stats.monthNights.last.morning, DateTime(2026, 10, 6));
+    expect(QuizStats.of(const []).month, isNull);
   });
 
   group('timeline summary', () {
@@ -95,6 +97,9 @@ void main() {
       final summary = TimelineSummary.of(records);
       expect(summary.averageInBed, const Duration(hours: 7));
       expect(summary.averageBedtime, const ClockTime(0, 0));
+      // 23:00 the evening before and 01:00: midnight; both ends at 07:00.
+      expect(summary.bedtimeMinute, 0);
+      expect(summary.endMinute, 7 * 60);
       // Older nights: asleep was their bedtime, awake their end.
       expect(summary.averageAsleep, const Duration(hours: 7));
     });
@@ -128,6 +133,8 @@ void main() {
       expect(summary.averageInBed, isNull);
       expect(summary.averageAsleep, isNull);
       expect(summary.averageBedtime, isNull);
+      expect(summary.bedtimeMinute, isNull);
+      expect(summary.endMinute, isNull);
     });
   });
 }

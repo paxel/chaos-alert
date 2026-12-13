@@ -32,7 +32,7 @@ migrate_working_dir/
 .pub/
 /build/
 /coverage/
-# tool/coverage.sh
+# The core package's own coverage run.
 /packages/chaos_core/coverage/
 
 # Symbolication related

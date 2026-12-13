@@ -14,8 +14,7 @@ class Controller extends ChangeNotifier {
     required this.store,
     required this.platform,
     this.clips,
-    required List<String> words,
-    List<String> simpleWords = const [],
+    required Map<WordList, List<String>> lists,
     List<String> nagLines = const [],
     DateTime Function()? clock,
     Random? random,
@@ -23,8 +22,7 @@ class Controller extends ChangeNotifier {
        _random = random ?? Random() {
     engine = Engine(
       store: store,
-      words: words,
-      simpleWords: simpleWords,
+      lists: lists,
       nagLines: nagLines,
       clock: this.clock,
       random: _random,
@@ -384,6 +382,9 @@ class Controller extends ChangeNotifier {
     await reschedule();
     return word;
   }
+
+  /// The language of tonight's word; null before it was shown.
+  WordLanguage? get tonightsLanguage => engine.tonightsList()?.language;
 
   Future<void> snoozeNag(Duration length) {
     log('nag snoozed for ${length.inMinutes} min');

@@ -4,18 +4,22 @@
 
 <h1 align="center">chaos-alert</h1>
 
-<p align="center">
-  <a href="https://github.com/paxel/chaos-alert/actions/workflows/ci.yml"><img src="https://github.com/paxel/chaos-alert/actions/workflows/ci.yml/badge.svg?branch=summer" alt="CI"/></a>
-  <a href="https://github.com/paxel/chaos-alert/actions/workflows/security.yml"><img src="https://github.com/paxel/chaos-alert/actions/workflows/security.yml/badge.svg?branch=summer" alt="Security"/></a>
-  <a href="https://github.com/paxel/chaos-alert/actions/workflows/codeql.yml"><img src="https://github.com/paxel/chaos-alert/actions/workflows/codeql.yml/badge.svg?branch=summer" alt="CodeQL"/></a>
-  <a href="https://sonarcloud.io/summary/new_code?id=paxel_chaos-alert"><img src="https://sonarcloud.io/api/project_badges/measure?project=paxel_chaos-alert&metric=alert_status" alt="Quality gate"/></a>
-  <img src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/paxel/chaos-alert/summer/.github/badges/coverage-dart-core.json" alt="Coverage Dart core"/>
-  <img src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/paxel/chaos-alert/summer/.github/badges/coverage-flutter-app.json" alt="Coverage Flutter app"/>
-  <a href="https://github.com/paxel/chaos-alert/releases/latest"><img src="https://img.shields.io/github/v/release/paxel/chaos-alert" alt="Release"/></a>
-  <a href="#get-it"><img src="https://img.shields.io/badge/F--Droid-paxel.github.io-1976D2?logo=f-droid" alt="F-Droid repository"/></a>
-  <a href="android/app/build.gradle.kts"><img src="https://img.shields.io/badge/Android-7.0%2B-3DDC84?logo=android" alt="Android 7.0+"/></a>
-  <a href="LICENSE-MIT"><img src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue" alt="License"/></a>
-</p>
+<div align="center">
+
+[![CI](https://github.com/paxel/chaos-alert/actions/workflows/ci.yml/badge.svg?branch=summer)](https://github.com/paxel/chaos-alert/actions/workflows/ci.yml)
+[![Security](https://github.com/paxel/chaos-alert/actions/workflows/security.yml/badge.svg?branch=summer)](https://github.com/paxel/chaos-alert/actions/workflows/security.yml)
+[![CodeQL](https://github.com/paxel/chaos-alert/actions/workflows/codeql.yml/badge.svg?branch=summer)](https://github.com/paxel/chaos-alert/actions/workflows/codeql.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/paxel/chaos-alert/badge)](https://scorecard.dev/viewer/?uri=github.com/paxel/chaos-alert)
+[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=paxel_chaos-alert&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=paxel_chaos-alert)
+[![Coverage Dart core](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fpaxel%2Fchaos-alert%2Fsummer%2F.github%2Fbadges%2Fcoverage-dart-core.json)](coverage-floors.toml)
+[![Coverage Flutter app](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fpaxel%2Fchaos-alert%2Fsummer%2F.github%2Fbadges%2Fcoverage-flutter-app.json)](coverage-floors.toml)
+[![Fuzz](https://github.com/paxel/chaos-alert/actions/workflows/fuzz.yml/badge.svg?branch=summer)](https://github.com/paxel/chaos-alert/actions/workflows/fuzz.yml)
+[![Release](https://img.shields.io/github/v/release/paxel/chaos-alert)](https://github.com/paxel/chaos-alert/releases)
+[![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue)](LICENSE-MIT)
+
+[![F-Droid repository](https://img.shields.io/badge/F--Droid-paxel.github.io-1976D2?logo=f-droid)](#get-it)
+
+</div>
 
 <p align="center">
   <b>Goes to bed with you. Wakes you with chaos.</b><br/>
@@ -45,9 +49,10 @@ app keeps count of how well you remembered.
   six hours before bedtime. Lying awake for a while? The word waits: the
   nag still comes and asks *Want the word now?*, or tap *Show the word*
   when you're ready to sleep.
-- **A word for the night** — say *Yes* and you get one English word: a
-  less common one, or a simple one if you pick *Simple* in Settings. It's
-  shown once. Remember it.
+- **A word for the night** — say *Yes* and you get one word, shown once
+  with its language. Remember it. Settings picks the lists it comes from,
+  as many as you like: English (simple or less common), German (simple or
+  hard), Latin and French; each night takes a random one of them.
 - **The chaos alarm** — every ring picks something random: an alarm sound,
   a notification sound, a song from your music starting somewhere in its
   first half, a sound from a folder you picked, or a mix of instruments the
@@ -67,8 +72,9 @@ app keeps count of how well you remembered.
 
   The right answer stops the alarm; a wrong one drops out and the alarm
   keeps ringing while you try again. A night with wrong picks counts as failed, shaded by how
-  many it took, and shows your streak and your last 30 nights. Five
-  failures in a row bring a gentle hint.
+  many it took, and shows your streak and the month as a calendar. Five
+  failures in a row bring a gentle hint. *Results* in the menu shows the
+  streak, the totals and every month's calendar.
 - **I'm awake** — awake before the alarm? In the six hours before it, a
   button on the main screen takes you to the quiz, and in the last hour a
   silent notification too. The alarm still rings, with a plain turn-off
@@ -82,7 +88,8 @@ app keeps count of how well you remembered.
   quiet, one-time alarms still ring.
 - **Time in bed** — a week or month of bars, coloured by how the quiz went
   and dimmed where you lay awake in bed, with your average time in bed,
-  average time asleep and average bedtime.
+  average time asleep and average bedtime; or a year with one bar per
+  month, its average night.
 
 ## Get it
 
@@ -125,5 +132,7 @@ alarms and playback (`flutter analyze && flutter test`). The full
 specification is [issue #1](https://github.com/paxel/chaos-alert/issues/1).
 
 *License:* Apache-2.0 or MIT, at your option ([LICENSE-APACHE](LICENSE-APACHE),
-[LICENSE-MIT](LICENSE-MIT)). The word list comes from SCOWL and 12dicts; see
+[LICENSE-MIT](LICENSE-MIT)). The English word lists come from SCOWL and
+12dicts; the German, Latin and French ones from Lexique, FrequencyWords,
+Wiktionary and the DCC Latin Core Vocabulary, under CC BY-SA 4.0; see
 [assets/WORDS-LICENSE.txt](assets/WORDS-LICENSE.txt).

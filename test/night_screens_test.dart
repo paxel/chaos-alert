@@ -20,7 +20,7 @@ class Setup {
     controller = Controller(
       store: store,
       platform: platform,
-      words: words,
+      lists: {WordList.lessCommon: words},
       nagLines: const ['The pillow misses you.'],
       clock: () => now,
       random: Random(1),
@@ -83,6 +83,7 @@ void main() {
       await tester.pumpAndSettle();
       final word = words.firstWhere((w) => find.text(w).evaluate().isNotEmpty);
       expect(s.store.loadState().night!.word, word);
+      expect(find.text('English'), findsOneWidget);
       await tester.tap(find.text('Good night'));
       await tester.pumpAndSettle();
       expect(find.text(word), findsNothing);
@@ -162,6 +163,8 @@ void main() {
         AlarmScreen(controller: s.controller, alarmId: s.alarm.id),
       );
       expect(find.text('Which word did you see last night?'), findsOneWidget);
+      expect(find.byKey(const ValueKey('word-language')), findsNothing);
+      expect(find.text('English'), findsNothing);
       await tester.tap(find.text(word));
       await tester.pump();
       await tester.tap(find.text('OK'));
@@ -181,7 +184,7 @@ void main() {
 
     testWidgets('a wrong word says so and the quiz goes on without it while '
         'the alarm keeps ringing; the right one then shows the tries, the '
-        'streak and the strip', (tester) async {
+        'streak and the month', (tester) async {
       final s = Setup();
       final word = await sayInBed(s);
       await s.open(
@@ -208,7 +211,8 @@ void main() {
       expect(find.text(word), findsOneWidget);
       expect(find.text('1 miss in a row'), findsOneWidget);
       expect(find.text('0 right, 1 wrong in total'), findsOneWidget);
-      expect(find.byKey(const ValueKey('strip-failure-1')), findsOneWidget);
+      expect(find.text('October 2026'), findsOneWidget);
+      expect(find.byKey(const ValueKey('day-6-failure-1')), findsOneWidget);
       expect(s.store.loadRecords().single.wrongPicks, 1);
     });
 
@@ -679,10 +683,21 @@ void main() {
     );
     expect(find.text('Found on try 4'), findsOneWidget);
     expect(find.text('5 misses in a row'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.textContaining('poor sleep alone'),
+      200,
+    );
     expect(find.textContaining('poor sleep alone'), findsOneWidget);
     expect(find.textContaining('talking to a doctor'), findsOneWidget);
     for (final n in [1, 2, 3]) {
-      expect(find.byKey(ValueKey('strip-failure-$n')), findsWidgets);
+      expect(
+        find.byWidgetPredicate(
+          (w) =>
+              w.key is ValueKey<String> &&
+              (w.key! as ValueKey<String>).value.endsWith('-failure-$n'),
+        ),
+        findsWidgets,
+      );
     }
   });
 }

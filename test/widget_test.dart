@@ -18,7 +18,15 @@ void main() {
   Controller controller() => Controller(
     store: store,
     platform: platform,
-    words: const ['verdict', 'venture', 'harbour', 'lantern', 'quarrel'],
+    lists: {
+      WordList.lessCommon: const [
+        'verdict',
+        'venture',
+        'harbour',
+        'lantern',
+        'quarrel',
+      ],
+    },
     clock: () => now,
     random: Random(1),
   );
@@ -49,6 +57,17 @@ void main() {
     expect(find.text('Next alarm Tue 6:30 AM'), findsOneWidget);
     expect(find.text('Bedtime Mon 10:30 PM'), findsOneWidget);
     expect(find.text("I'm in bed"), findsNothing);
+  });
+
+  testWidgets('Results in the menu opens the results', (tester) async {
+    setupDone();
+    await tester.pumpWidget(ChaosAlertApp(controller: controller()));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Results'), 200);
+    await tester.tap(find.text('Results'));
+    await tester.pumpAndSettle();
+    expect(find.text('October 2026'), findsOneWidget);
+    expect(find.text('0 right, 0 wrong in total'), findsOneWidget);
   });
 
   testWidgets('a hint whose page never came shows once on the main screen', (
