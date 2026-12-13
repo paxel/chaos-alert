@@ -71,8 +71,9 @@ app keeps count of how well you remembered.
 
   The right answer stops the alarm; a wrong one drops out and the alarm
   keeps ringing while you try again. A night with wrong picks counts as failed, shaded by how
-  many it took, and shows your streak and your last 30 nights. Five
-  failures in a row bring a gentle hint.
+  many it took, and shows your streak and the month as a calendar. Five
+  failures in a row bring a gentle hint. *Results* in the menu shows the
+  streak, the totals and every month's calendar.
 - **I'm awake** — awake before the alarm? In the six hours before it, a
   button on the main screen takes you to the quiz, and in the last hour a
   silent notification too. The alarm still rings, with a plain turn-off

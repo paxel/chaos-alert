@@ -59,6 +59,17 @@ void main() {
     expect(find.text("I'm in bed"), findsNothing);
   });
 
+  testWidgets('Results in the menu opens the results', (tester) async {
+    setupDone();
+    await tester.pumpWidget(ChaosAlertApp(controller: controller()));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Results'), 200);
+    await tester.tap(find.text('Results'));
+    await tester.pumpAndSettle();
+    expect(find.text('October 2026'), findsOneWidget);
+    expect(find.text('0 right, 0 wrong in total'), findsOneWidget);
+  });
+
   testWidgets('a hint whose page never came shows once on the main screen', (
     tester,
   ) async {

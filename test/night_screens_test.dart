@@ -184,7 +184,7 @@ void main() {
 
     testWidgets('a wrong word says so and the quiz goes on without it while '
         'the alarm keeps ringing; the right one then shows the tries, the '
-        'streak and the strip', (tester) async {
+        'streak and the month', (tester) async {
       final s = Setup();
       final word = await sayInBed(s);
       await s.open(
@@ -211,7 +211,8 @@ void main() {
       expect(find.text(word), findsOneWidget);
       expect(find.text('1 miss in a row'), findsOneWidget);
       expect(find.text('0 right, 1 wrong in total'), findsOneWidget);
-      expect(find.byKey(const ValueKey('strip-failure-1')), findsOneWidget);
+      expect(find.text('October 2026'), findsOneWidget);
+      expect(find.byKey(const ValueKey('day-6-failure-1')), findsOneWidget);
       expect(s.store.loadRecords().single.wrongPicks, 1);
     });
 
@@ -682,10 +683,21 @@ void main() {
     );
     expect(find.text('Found on try 4'), findsOneWidget);
     expect(find.text('5 misses in a row'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.textContaining('poor sleep alone'),
+      200,
+    );
     expect(find.textContaining('poor sleep alone'), findsOneWidget);
     expect(find.textContaining('talking to a doctor'), findsOneWidget);
     for (final n in [1, 2, 3]) {
-      expect(find.byKey(ValueKey('strip-failure-$n')), findsWidgets);
+      expect(
+        find.byWidgetPredicate(
+          (w) =>
+              w.key is ValueKey<String> &&
+              (w.key! as ValueKey<String>).value.endsWith('-failure-$n'),
+        ),
+        findsWidgets,
+      );
     }
   });
 }

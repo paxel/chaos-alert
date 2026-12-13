@@ -48,7 +48,7 @@
       }
     }
   },
-  "failureStrip": "Last 30 nights",
+  "resultsTitle": "Results",
   "failureHint": "You've missed the word 5 times in a row. Occasional forgetting is normal, and poor sleep alone can cause this. If it worries you, consider talking to a doctor.",
   "failureClose": "Close",
   "resultSuccess": "Right",

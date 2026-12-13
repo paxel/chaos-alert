@@ -659,7 +659,7 @@ class RevealScreen extends StatelessWidget {
 
 /// The page after the typing quiz's one try: the word, and next to it
 /// what was typed when that differs; after a failed try also the streak,
-/// the totals and the strip.
+/// the totals and the month's calendar.
 class TypedScreen extends StatelessWidget {
   const TypedScreen({super.key, required this.outcome});
 
@@ -702,9 +702,11 @@ class TypedScreen extends StatelessWidget {
             Text(t.failureStreak(stats.streak)),
             Text(t.failureTotals(stats.successes, stats.failures)),
             const SizedBox(height: 24),
-            Text(t.failureStrip),
-            const SizedBox(height: 8),
-            ResultStrip(nights: stats.strip),
+            if (stats.month case final month?) ...[
+              Text(monthTitle(context, month)),
+              const SizedBox(height: 8),
+              ResultCalendar(month: month, nights: stats.monthNights),
+            ],
             if (stats.showHint) ...[
               const SizedBox(height: 24),
               Card(
@@ -755,9 +757,11 @@ class SummaryScreen extends StatelessWidget {
           Text(t.failureStreak(stats.streak)),
           Text(t.failureTotals(stats.successes, stats.failures)),
           const SizedBox(height: 24),
-          Text(t.failureStrip),
-          const SizedBox(height: 8),
-          ResultStrip(nights: stats.strip),
+          if (stats.month case final month?) ...[
+            Text(monthTitle(context, month)),
+            const SizedBox(height: 8),
+            ResultCalendar(month: month, nights: stats.monthNights),
+          ],
           if (stats.showHint) ...[
             const SizedBox(height: 24),
             Card(

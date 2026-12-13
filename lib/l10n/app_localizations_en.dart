@@ -82,7 +82,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get failureStrip => 'Last 30 nights';
+  String get resultsTitle => 'Results';
 
   @override
   String get failureHint =>

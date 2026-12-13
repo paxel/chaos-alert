@@ -992,7 +992,7 @@ void main() {
       expect(outcome.failed, isTrue);
       expect(outcome.stats!.failures, 1);
       expect(outcome.stats!.streak, 1);
-      expect(outcome.stats!.strip, hasLength(1));
+      expect(outcome.stats!.monthNights, hasLength(1));
     });
 
     test('an unanswered alarm after it ends the night at the first ring, '

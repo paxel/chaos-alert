@@ -205,11 +205,11 @@ abstract class AppLocalizations {
   /// **'{successes} right, {failures} wrong in total'**
   String failureTotals(int successes, int failures);
 
-  /// No description provided for @failureStrip.
+  /// No description provided for @resultsTitle.
   ///
   /// In en, this message translates to:
-  /// **'Last 30 nights'**
-  String get failureStrip;
+  /// **'Results'**
+  String get resultsTitle;
 
   /// No description provided for @failureHint.
   ///

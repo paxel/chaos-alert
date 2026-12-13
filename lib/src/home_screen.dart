@@ -8,6 +8,7 @@ import 'about_screen.dart';
 import 'alarm_screens.dart';
 import 'controller.dart';
 import 'night_screens.dart';
+import 'results.dart';
 import 'setup_screen.dart';
 import 'settings_screen.dart';
 import 'timeline_screen.dart';
@@ -163,6 +164,13 @@ class _HomeScreenState extends State<HomeScreen> {
                 leading: const Icon(Icons.timeline),
                 title: Text(t.timelineTitle),
                 onTap: () => _open(() => TimelineScreen(controller: _c)),
+              ),
+              ListTile(
+                leading: const Icon(Icons.calendar_month),
+                title: Text(t.resultsTitle),
+                onTap: () => _open(
+                  () => ResultsScreen(nights: _c.nights, today: _c.clock()),
+                ),
               ),
               ListTile(
                 leading: const Icon(Icons.settings),
