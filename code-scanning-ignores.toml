@@ -63,3 +63,15 @@ ignoreUntil = 2027-06-13
 reason = """Scorecard detects fuzzing only through OSS-Fuzz, ClusterFuzzLite and the fuzzers of \
 other languages; it knows no Dart fuzzer. .github/workflows/fuzz.yml fuzzes the engine state \
 read back from the store and the quiz's typo count weekly with the Dart stack of paxel/gates."""
+
+# The re-arm receiver must be exported: BOOT_COMPLETED, MY_PACKAGE_REPLACED, TIME_SET and
+# TIMEZONE_CHANGED come from the system. A permission on the receiver would have to be held by
+# the system sender, and an untested one can silence the re-arm after a reboot.
+[[IgnoredAlerts]]
+tool = "SonarQube Cloud"
+rule = "xml:S5322"
+path = "android/app/src/main/AndroidManifest.xml"
+ignoreUntil = 2027-06-13
+reason = """RearmReceiver is exported for the system's protected broadcasts, which no other app \
+may send. An explicit intent from another app with any other action is ignored \
+(RearmActions.rearms), and the four actions only arm the stored schedule again."""
