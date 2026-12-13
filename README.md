@@ -88,7 +88,8 @@ app keeps count of how well you remembered.
   quiet, one-time alarms still ring.
 - **Time in bed** — a week or month of bars, coloured by how the quiz went
   and dimmed where you lay awake in bed, with your average time in bed,
-  average time asleep and average bedtime.
+  average time asleep and average bedtime; or a year with one bar per
+  month, its average night.
 
 ## Get it
 
