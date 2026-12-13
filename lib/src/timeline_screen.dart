@@ -73,6 +73,9 @@ class TimeAxis {
       Object.hash(startMinute, minutes, Object.hashAll(references));
 }
 
+/// The stretch a timeline shows at once.
+enum TimelinePeriod { week, month, year }
+
 /// The mornings of the week or month around [anchor].
 List<DateTime> periodMornings(DateTime anchor, {required bool month}) {
   if (month) {
@@ -92,7 +95,8 @@ List<DateTime> periodMornings(DateTime anchor, {required bool month}) {
   ];
 }
 
-/// One bar per night across a time axis, for a week or a month.
+/// One bar per night across a time axis, for a week or a month; for a year
+/// one bar per month, from its average bedtime to its average end.
 class TimelineScreen extends StatefulWidget {
   const TimelineScreen({super.key, required this.controller});
 
@@ -103,8 +107,10 @@ class TimelineScreen extends StatefulWidget {
 }
 
 class _TimelineScreenState extends State<TimelineScreen> {
-  var _month = false;
+  var _period = TimelinePeriod.week;
   late DateTime _anchor;
+
+  bool get _month => _period == TimelinePeriod.month;
 
   @override
   void initState() {
@@ -113,24 +119,45 @@ class _TimelineScreenState extends State<TimelineScreen> {
   }
 
   void _move(int direction) => setState(() {
-    _anchor = _month
-        ? DateTime(_anchor.year, _anchor.month + direction, 1)
-        : DateTime(_anchor.year, _anchor.month, _anchor.day + 7 * direction);
+    _anchor = switch (_period) {
+      TimelinePeriod.week => DateTime(
+        _anchor.year,
+        _anchor.month,
+        _anchor.day + 7 * direction,
+      ),
+      TimelinePeriod.month => DateTime(
+        _anchor.year,
+        _anchor.month + direction,
+        1,
+      ),
+      TimelinePeriod.year => DateTime(_anchor.year + direction, 1, 1),
+    };
   });
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toLanguageTag();
-    final mornings = periodMornings(_anchor, month: _month);
+    final year = _period == TimelinePeriod.year;
+    final mornings = year
+        ? const <DateTime>[]
+        : periodMornings(_anchor, month: _month);
     final byMorning = {for (final r in widget.controller.nights) r.morning: r};
-    final shown = [for (final m in mornings) ?byMorning[m]];
+    final shown = year
+        ? [
+            for (final r in widget.controller.nights)
+              if (r.morning.year == _anchor.year) r,
+          ]
+        : [for (final m in mornings) ?byMorning[m]];
     final summary = TimelineSummary.of(shown);
     final axis = TimeAxis.fit(shown);
-    final title = _month
-        ? DateFormat.yMMMM(locale).format(_anchor)
-        : '${DateFormat.MMMd(locale).format(mornings.first)} – '
-              '${DateFormat.yMMMd(locale).format(mornings.last)}';
+    final title = switch (_period) {
+      TimelinePeriod.week =>
+        '${DateFormat.MMMd(locale).format(mornings.first)} – '
+            '${DateFormat.yMMMd(locale).format(mornings.last)}',
+      TimelinePeriod.month => DateFormat.yMMMM(locale).format(_anchor),
+      TimelinePeriod.year => DateFormat.y(locale).format(_anchor),
+    };
     final rowHeight = _month ? 12.0 : 28.0;
 
     return Scaffold(
@@ -138,13 +165,23 @@ class _TimelineScreenState extends State<TimelineScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          SegmentedButton<bool>(
+          SegmentedButton<TimelinePeriod>(
             segments: [
-              ButtonSegment(value: false, label: Text(t.timelineWeek)),
-              ButtonSegment(value: true, label: Text(t.timelineMonth)),
+              ButtonSegment(
+                value: TimelinePeriod.week,
+                label: Text(t.timelineWeek),
+              ),
+              ButtonSegment(
+                value: TimelinePeriod.month,
+                label: Text(t.timelineMonth),
+              ),
+              ButtonSegment(
+                value: TimelinePeriod.year,
+                label: Text(t.timelineYear),
+              ),
             ],
-            selected: {_month},
-            onSelectionChanged: (s) => setState(() => _month = s.single),
+            selected: {_period},
+            onSelectionChanged: (s) => setState(() => _period = s.single),
           ),
           Row(
             children: [
@@ -178,6 +215,16 @@ class _TimelineScreenState extends State<TimelineScreen> {
           ],
           const SizedBox(height: 16),
           _AxisLabels(axis: axis),
+          if (year)
+            for (var month = 1; month <= 12; month++)
+              _MonthRow(
+                month: DateTime(_anchor.year, month),
+                summary: TimelineSummary.of([
+                  for (final r in shown)
+                    if (r.morning.month == month) r,
+                ]),
+                axis: axis,
+              ),
           for (final m in mornings)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 1),
@@ -208,6 +255,113 @@ class _TimelineScreenState extends State<TimelineScreen> {
       ),
     );
   }
+}
+
+/// One month of the year: its average night as a bar, and its average
+/// time in bed beside it.
+class _MonthRow extends StatelessWidget {
+  const _MonthRow({
+    required this.month,
+    required this.summary,
+    required this.axis,
+  });
+
+  final DateTime month;
+  final TimelineSummary summary;
+  final TimeAxis axis;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final style = Theme.of(context).textTheme.labelSmall;
+    final inBed = summary.averageInBed;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 1),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 40,
+            child: Text(DateFormat.MMM(locale).format(month), style: style),
+          ),
+          Expanded(
+            child: SizedBox(
+              height: 20,
+              child: MonthBar(
+                key: ValueKey('month-${month.year}-${month.month}'),
+                summary: summary,
+                axis: axis,
+              ),
+            ),
+          ),
+          SizedBox(
+            width: 72,
+            child: Text(
+              inBed == null ? '' : durationText(t, inBed),
+              textAlign: TextAlign.end,
+              style: style,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A month's average night on a black row, from its average bedtime to
+/// its average end; an empty row for a month without nights.
+class MonthBar extends StatelessWidget {
+  const MonthBar({super.key, required this.summary, required this.axis});
+
+  final TimelineSummary summary;
+  final TimeAxis axis;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    painter: _MonthPainter(
+      start: summary.bedtimeMinute,
+      end: summary.endMinute,
+      axis: axis,
+      color: Theme.of(context).colorScheme.primary,
+    ),
+  );
+}
+
+class _MonthPainter extends CustomPainter {
+  _MonthPainter({
+    required this.start,
+    required this.end,
+    required this.axis,
+    required this.color,
+  });
+
+  final int? start;
+  final int? end;
+  final TimeAxis axis;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawRect(Offset.zero & size, Paint()..color = Colors.black);
+    final (from, to) = (start, end);
+    if (from == null || to == null) return;
+    canvas.drawRect(
+      Rect.fromLTRB(
+        axis.at(from) * size.width,
+        0,
+        axis.at(to) * size.width,
+        size.height,
+      ),
+      Paint()..color = color,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_MonthPainter old) =>
+      old.start != start ||
+      old.end != end ||
+      old.axis != axis ||
+      old.color != color;
 }
 
 class _AxisLabels extends StatelessWidget {

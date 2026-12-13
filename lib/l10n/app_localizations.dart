@@ -769,6 +769,12 @@ abstract class AppLocalizations {
   /// **'Month'**
   String get timelineMonth;
 
+  /// No description provided for @timelineYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Year'**
+  String get timelineYear;
+
   /// No description provided for @timelinePrevious.
   ///
   /// In en, this message translates to:

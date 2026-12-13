@@ -396,6 +396,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get timelineMonth => 'Month';
 
   @override
+  String get timelineYear => 'Year';
+
+  @override
   String get timelinePrevious => 'Earlier';
 
   @override

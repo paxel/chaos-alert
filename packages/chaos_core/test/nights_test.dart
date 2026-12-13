@@ -95,6 +95,9 @@ void main() {
       final summary = TimelineSummary.of(records);
       expect(summary.averageInBed, const Duration(hours: 7));
       expect(summary.averageBedtime, const ClockTime(0, 0));
+      // 23:00 the evening before and 01:00: midnight; both ends at 07:00.
+      expect(summary.bedtimeMinute, 0);
+      expect(summary.endMinute, 7 * 60);
       // Older nights: asleep was their bedtime, awake their end.
       expect(summary.averageAsleep, const Duration(hours: 7));
     });
@@ -128,6 +131,8 @@ void main() {
       expect(summary.averageInBed, isNull);
       expect(summary.averageAsleep, isNull);
       expect(summary.averageBedtime, isNull);
+      expect(summary.bedtimeMinute, isNull);
+      expect(summary.endMinute, isNull);
     });
   });
 }

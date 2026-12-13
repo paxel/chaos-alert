@@ -180,6 +180,7 @@
   "timelineTitle": "Time in bed",
   "timelineWeek": "Week",
   "timelineMonth": "Month",
+  "timelineYear": "Year",
   "timelinePrevious": "Earlier",
   "timelineNext": "Later",
   "timelineAverageInBed": "Average in bed: {value}",

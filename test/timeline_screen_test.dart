@@ -260,6 +260,42 @@ void main() {
     expect(find.text('Average in bed: 8 h 0 min'), findsOneWidget);
   });
 
+  testWidgets('the year shows a bar per month and averages over all its '
+      'nights', (tester) async {
+    store
+      ..addRecord(night(DateTime(2026, 1, 10)))
+      ..addRecord(night(DateTime(2026, 10, 1)))
+      ..addRecord(night(DateTime(2026, 10, 6), bedHour: 1 + 24))
+      ..addRecord(night(DateTime(2025, 12, 31)));
+    await pumpApp(tester);
+    await tester.tap(find.text('Year'));
+    await tester.pumpAndSettle();
+    expect(find.text('2026'), findsOneWidget);
+    expect(find.byType(MonthBar, skipOffstage: false), findsNWidgets(12));
+    MonthBar bar(int month) => tester.widget<MonthBar>(
+      find.byKey(ValueKey('month-2026-$month'), skipOffstage: false),
+    );
+    // October: 8 h and 6 h in bed, bedtimes 23:00 and 01:00.
+    expect(bar(10).summary.averageInBed, const Duration(hours: 7));
+    expect(bar(10).summary.bedtimeMinute, 0);
+    expect(bar(10).summary.endMinute, 7 * 60);
+    expect(bar(2).summary.averageInBed, isNull);
+    // The year: 8 h, 8 h and 6 h, not the mean of the months.
+    expect(find.text('Average in bed: 7 h 20 min'), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.chevron_left));
+    await tester.pumpAndSettle();
+    expect(find.text('2025'), findsOneWidget);
+    expect(
+      tester
+          .widget<MonthBar>(
+            find.byKey(const ValueKey('month-2025-12'), skipOffstage: false),
+          )
+          .summary
+          .averageInBed,
+      const Duration(hours: 8),
+    );
+  });
+
   testWidgets('an empty period says so', (tester) async {
     await pumpApp(tester);
     expect(find.text('No nights in this period.'), findsOneWidget);

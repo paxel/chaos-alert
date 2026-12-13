@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 - German (simple and hard), Latin and French word lists; the "Words" setting selects any number of lists, each night's word comes from a random one of them, and the bedtime screen names its language ([chaos-1001](https://github.com/paxel/chaos-alert/issues/21)).
 - The typing quiz takes a plain letter for an accented one: "e" for "é", "a" or "ae" for "ä", "ss" for "ß" ([chaos-1001](https://github.com/paxel/chaos-alert/issues/21)).
+- A Year view on the timeline: one bar per month from its average bedtime to its average end with its average time in bed, and the year's averages over all its nights ([chaos-1003](https://github.com/paxel/chaos-alert/issues/23)).
 
 ### Internal
 - Flutter packages to their newest releases (package_info_plus 10.2.2, url_launcher 6.3.3, sqlite3 3.9.2 in the core, test 1.33.0 and the indirect packages) ([chaos-1000](https://github.com/paxel/chaos-alert/issues/17)).

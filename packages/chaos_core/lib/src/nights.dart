@@ -148,6 +148,8 @@ class TimelineSummary {
     this.averageInBed,
     this.averageAsleep,
     this.averageBedtime,
+    this.bedtimeMinute,
+    this.endMinute,
   });
 
   factory TimelineSummary.of(Iterable<NightRecord> records) {
@@ -163,14 +165,28 @@ class TimelineSummary {
             .reduce((a, b) => a + b) ~/
         list.length;
     final minutes = (fromNoon + 720) % 1440;
+    // Counted from midnight of each night's morning, like a time axis, so
+    // a bedtime before and one after midnight average right.
+    int offset(DateTime Function(NightRecord) of) =>
+        list
+            .map((r) => of(r).difference(r.morning).inMinutes)
+            .reduce((a, b) => a + b) ~/
+        list.length;
     return TimelineSummary(
       averageInBed: average((r) => r.inBed),
       averageAsleep: average((r) => r.asleepFor),
       averageBedtime: ClockTime(minutes ~/ 60, minutes % 60),
+      bedtimeMinute: offset((r) => r.bedtime),
+      endMinute: offset((r) => r.end),
     );
   }
 
   final Duration? averageInBed;
   final Duration? averageAsleep;
   final ClockTime? averageBedtime;
+
+  /// The average bedtime and the average end of a night, in minutes from
+  /// midnight of its morning; negative is the evening before.
+  final int? bedtimeMinute;
+  final int? endMinute;
 }
