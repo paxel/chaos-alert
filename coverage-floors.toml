@@ -1,0 +1,18 @@
+# The coverage ratchet (paxel/gates coverage_ratchet.py): line coverage of each part may only
+# go up. CI's dart job (paxel/gates dart.yml) runs `flutter test --coverage` in each package,
+# copies its lcov to coverage/<name>.lcov, with paths from the package's folder, and fails a
+# part below its floor. After a rise, run the ratchet without --check locally: it raises the
+# floor to the measured value minus 0.1 and rewrites .github/badges/coverage-<name>.json.
+# Commit both with the change that earned them.
+
+[[parts]]
+name = "dart-core"
+lcov = "coverage/dart-core.lcov"
+floor = 97.00
+
+# The generated localizations are code no one wrote.
+[[parts]]
+name = "flutter-app"
+lcov = "coverage/flutter-app.lcov"
+floor = 94.00
+exclude = ["lib/l10n/app_localizations*.dart"]

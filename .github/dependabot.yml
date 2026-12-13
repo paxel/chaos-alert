@@ -1,15 +1,29 @@
-# Update pull requests for the actions the workflows use, weekly. Every
-# third-party action is pinned to a full commit SHA with its version in a
-# comment; Dependabot moves the SHA and the comment together.
+# Dependency updates, the standard of paxel/gates: one grouped pull request per ecosystem and
+# week. A release is proposed only after it has been out for 14 days (cooldown), so early
+# fixes are in; security updates are not held back.
+#
+# github-actions: every third-party action is pinned to a full commit SHA with its version in
+# a comment; Dependabot moves the SHA and the comment together, the shared workflows of
+# paxel/gates too. pub: the app and the Dart core.
 version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
-    # CodeQL's init and analyze steps must run the same version, or the
-    # analysis fails: they move in one pull request.
+    cooldown:
+      default-days: 14
     groups:
-      codeql-action:
-        patterns:
-          - "github/codeql-action*"
+      githubactions:
+        patterns: ["*"]
+  - package-ecosystem: pub
+    directories:
+      - /
+      - /packages/chaos_core
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 14
+    groups:
+      pub:
+        patterns: ["*"]
