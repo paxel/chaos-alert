@@ -20,7 +20,9 @@ void main() {
     controller = Controller(
       store: store,
       platform: platform,
-      words: const ['verdict', 'venture', 'harbour', 'lantern'],
+      lists: {
+        WordList.lessCommon: const ['verdict', 'venture', 'harbour', 'lantern'],
+      },
       clock: () => DateTime(2026, 10, 5, 12),
       random: Random(1),
     );

@@ -41,8 +41,7 @@ class Night {
     store.saveSettings(Settings(quiz: quiz));
     engine = Engine(
       store: store,
-      words: words,
-      simpleWords: simpleWords,
+      lists: {WordList.lessCommon: words, WordList.simple: simpleWords},
       nagLines: nagLines,
       clock: () => now,
       random: Random(1),
@@ -397,7 +396,7 @@ void main() {
     test('simple words come from the simple list, and so do the wrong '
         'options', () {
       n.store.saveSettings(
-        const Settings(quiz: QuizForm.word, words: WordList.simple),
+        const Settings(quiz: QuizForm.word, words: {WordList.simple}),
       );
       final a = n.alarm(6, 30);
       n.now = at(5, 22, 30);
@@ -413,10 +412,57 @@ void main() {
       n.now = at(5, 22, 30);
       n.engine.wordNow();
       n.store.saveSettings(
-        const Settings(quiz: QuizForm.word, words: WordList.simple),
+        const Settings(quiz: QuizForm.word, words: {WordList.simple}),
       );
       n.now = at(6, 6, 30);
       expect(words, containsAll(n.ring(a.id).options));
+    });
+
+    test('several selected lists all come up, each word with distractors '
+        'from its own list', () {
+      n.store.saveSettings(
+        const Settings(
+          quiz: QuizForm.word,
+          words: {WordList.lessCommon, WordList.simple},
+        ),
+      );
+      final a = n.alarm(6, 30, days: {1, 2, 3, 4, 5, 6, 7});
+      final lists = <WordList>{};
+      for (var i = 0; i < 12; i++) {
+        n.now = at(5 + i, 22, 30);
+        final word = n.engine.wordNow()!;
+        final list = n.engine.tonightsList()!;
+        lists.add(list);
+        final own = list == WordList.simple ? simpleWords : words;
+        expect(own, contains(word));
+        n.now = at(6 + i, 6, 30);
+        expect(own, containsAll(n.ring(a.id).options));
+        n.engine.answer(a.id, word);
+      }
+      expect(lists, {WordList.lessCommon, WordList.simple});
+    });
+
+    test('a selected list without words is skipped', () {
+      n.store.saveSettings(
+        const Settings(words: {WordList.latin, WordList.simple}),
+      );
+      n.alarm(6, 30);
+      n.now = at(5, 22, 30);
+      expect(simpleWords, contains(n.engine.wordNow()));
+      expect(n.engine.tonightsList(), WordList.simple);
+    });
+
+    test('a night from before the lists were pooled finds the list of its word '
+        'list', () {
+      final a = n.alarm(6, 30);
+      n.now = at(5, 22, 30);
+      final word = n.engine.wordNow()!;
+      final state = n.store.loadState();
+      state.night!.list = null;
+      n.store.saveState(state);
+      n.now = at(6, 6, 30);
+      expect(words, containsAll(n.ring(a.id).options));
+      expect(n.ring(a.id).options, contains(word));
     });
   });
 
@@ -1256,7 +1302,7 @@ void main() {
       final before = n.engine.screenFor(a.id);
       final restarted = Engine(
         store: n.store,
-        words: words,
+        lists: {WordList.lessCommon: words},
         clock: () => at(6, 6, 31),
       );
       final after = restarted.screenFor(a.id);
@@ -1370,7 +1416,7 @@ void main() {
     final word = n.engine.wordNow()!;
     final restarted = Engine(
       store: n.store,
-      words: words,
+      lists: {WordList.lessCommon: words},
       clock: () => at(6, 6, 30),
     );
     restarted.ring(a.id);

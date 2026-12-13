@@ -43,7 +43,12 @@ class _NagScreenState extends State<NagScreen> {
     // Outside bedtime nothing was recorded; the nag just closes.
     if (word == null) return Navigator.of(context).pop();
     await Navigator.of(context).pushReplacement(
-      MaterialPageRoute<void>(builder: (_) => WordScreen(word: word)),
+      MaterialPageRoute<void>(
+        builder: (_) => WordScreen(
+          word: word,
+          language: widget.controller.tonightsLanguage,
+        ),
+      ),
     );
   }
 
@@ -111,11 +116,12 @@ class _NagScreenState extends State<NagScreen> {
   }
 }
 
-/// The night's word, shown once.
+/// The night's word, shown once, with the language of its list.
 class WordScreen extends StatelessWidget {
-  const WordScreen({super.key, required this.word});
+  const WordScreen({super.key, required this.word, this.language});
 
   final String word;
+  final WordLanguage? language;
 
   @override
   Widget build(BuildContext context) {
@@ -133,6 +139,13 @@ class WordScreen extends StatelessWidget {
             style: Theme.of(context).textTheme.displayMedium
                 ?.copyWith(color: Colors.white),
           ),
+          if (language case final language?)
+            Text(
+              languageName(t, language),
+              key: const ValueKey('word-language'),
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.labelLarge,
+            ),
           const SizedBox(height: 24),
           Text(t.wordHint, textAlign: TextAlign.center),
           const SizedBox(height: 48),

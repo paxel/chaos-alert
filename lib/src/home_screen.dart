@@ -48,7 +48,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _wordNow() async {
     final word = await _c.wordNow();
     if (!mounted || word == null) return;
-    _open(() => WordScreen(word: word));
+    _open(() => WordScreen(word: word, language: _c.tonightsLanguage));
   }
 
   String _moment(BuildContext context, DateTime t) {

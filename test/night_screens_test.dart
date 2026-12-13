@@ -20,7 +20,7 @@ class Setup {
     controller = Controller(
       store: store,
       platform: platform,
-      words: words,
+      lists: {WordList.lessCommon: words},
       nagLines: const ['The pillow misses you.'],
       clock: () => now,
       random: Random(1),
@@ -83,6 +83,7 @@ void main() {
       await tester.pumpAndSettle();
       final word = words.firstWhere((w) => find.text(w).evaluate().isNotEmpty);
       expect(s.store.loadState().night!.word, word);
+      expect(find.text('English'), findsOneWidget);
       await tester.tap(find.text('Good night'));
       await tester.pumpAndSettle();
       expect(find.text(word), findsNothing);
@@ -162,6 +163,8 @@ void main() {
         AlarmScreen(controller: s.controller, alarmId: s.alarm.id),
       );
       expect(find.text('Which word did you see last night?'), findsOneWidget);
+      expect(find.byKey(const ValueKey('word-language')), findsNothing);
+      expect(find.text('English'), findsNothing);
       await tester.tap(find.text(word));
       await tester.pump();
       await tester.tap(find.text('OK'));

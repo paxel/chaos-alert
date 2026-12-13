@@ -145,31 +145,53 @@ class SettingsScreen extends StatelessWidget {
                 onChanged: (on) => save(s.copyWith(chime: on)),
               ),
               ListTile(title: Text(t.settingsWords)),
-              RadioGroup<WordList>(
-                groupValue: s.words,
-                onChanged: (words) => save(s.copyWith(words: words)),
-                child: Column(
-                  children: [
-                    for (final (words, title, hint) in [
-                      (
-                        WordList.simple,
-                        t.settingsWordsSimple,
-                        t.settingsWordsSimpleHint,
-                      ),
-                      (
-                        WordList.lessCommon,
-                        t.settingsWordsLessCommon,
-                        t.settingsWordsLessCommonHint,
-                      ),
-                    ])
-                      RadioListTile<WordList>(
-                        value: words,
-                        title: Text(title),
-                        subtitle: Text(hint),
-                      ),
-                  ],
+              for (final (list, title, hint) in [
+                (
+                  WordList.simple,
+                  t.settingsWordsSimple,
+                  t.settingsWordsSimpleHint,
                 ),
-              ),
+                (
+                  WordList.lessCommon,
+                  t.settingsWordsLessCommon,
+                  t.settingsWordsLessCommonHint,
+                ),
+                (
+                  WordList.germanSimple,
+                  t.settingsWordsGermanSimple,
+                  t.settingsWordsGermanSimpleHint,
+                ),
+                (
+                  WordList.germanHard,
+                  t.settingsWordsGermanHard,
+                  t.settingsWordsGermanHardHint,
+                ),
+                (
+                  WordList.latin,
+                  t.settingsWordsLatin,
+                  t.settingsWordsLatinHint,
+                ),
+                (
+                  WordList.french,
+                  t.settingsWordsFrench,
+                  t.settingsWordsFrenchHint,
+                ),
+              ])
+                CheckboxListTile(
+                  value: s.words.contains(list),
+                  title: Text(title),
+                  subtitle: Text(hint),
+                  // The last selected list stays: a night needs a word.
+                  onChanged: s.words.length == 1 && s.words.contains(list)
+                      ? null
+                      : (on) => save(
+                          s.copyWith(
+                            words: on!
+                                ? {...s.words, list}
+                                : ({...s.words}..remove(list)),
+                          ),
+                        ),
+                ),
               ListTile(title: Text(t.settingsQuiz)),
               RadioGroup<QuizForm>(
                 groupValue: s.quiz,

@@ -167,4 +167,45 @@ void main() {
       expect(options, hasLength(4));
     });
   });
+
+  group('typos', () {
+    test('case and spaces around do not count', () {
+      expect(typos(' BAHNHOF ', 'Bahnhof'), 0);
+      expect(typos('bahnhif', 'Bahnhof'), 1);
+    });
+
+    test('a plain letter for an accented one is no typo', () {
+      expect(typos('cafe', 'café'), 0);
+      expect(typos('garcon', 'garçon'), 0);
+      expect(typos('coeur', 'cœur'), 0);
+      expect(typos('Grosse', 'Größe'), 0);
+      expect(typos('groesse', 'Größe'), 0);
+      expect(typos('grösse', 'Größe'), 0);
+      expect(typos('Mädchen', 'Mädchen'), 0);
+      expect(typos('maedchen', 'Mädchen'), 0);
+      expect(typos('madchen', 'Mädchen'), 0);
+    });
+
+    test('a real "ae" in the word is not folded away', () {
+      expect(typos('aequus', 'aequus'), 0);
+      expect(typos('equus', 'aequus'), 1);
+    });
+
+    test('a wrong letter still counts, accented or not', () {
+      expect(typos('cafo', 'café'), 1);
+      expect(typos('mudchen', 'Mädchen'), 1);
+    });
+  });
+
+  test('letter rounds never offer the same letter in another case', () {
+    const words = ['Bahnhof', 'bitter', 'Banane', 'Brücke', 'balance'];
+    for (var seed = 0; seed < 20; seed++) {
+      final rounds = letterRounds('Bahnhof', words, Random(seed));
+      for (final round in rounds) {
+        final keys = round.map((o) => o.toLowerCase()).toSet();
+        expect(keys, hasLength(4), reason: '$round');
+      }
+      expect(rounds.first, contains('B'));
+    }
+  });
 }

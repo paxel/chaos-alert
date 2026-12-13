@@ -20,7 +20,9 @@ void main() {
     controller = Controller(
       store: store,
       platform: platform,
-      words: const ['verdict', 'venture', 'harbour', 'lantern'],
+      lists: {
+        WordList.lessCommon: const ['verdict', 'venture', 'harbour', 'lantern'],
+      },
       clock: () => DateTime(2026, 10, 5, 12),
       random: Random(1),
     );
@@ -118,15 +120,25 @@ void main() {
     expect(platform.chime, isFalse);
   });
 
-  testWidgets('the words are the less common ones until Simple is '
-      'picked', (tester) async {
+  testWidgets('the words are the less common ones until others are '
+      'checked, and the last checked list stays', (tester) async {
     await tester.pumpWidget(app());
-    await tester.scrollUntilVisible(find.text('Simple'), 200);
+    await tester.scrollUntilVisible(find.text('Latin'), 200);
     await tester.pumpAndSettle();
-    expect(store.loadSettings().words, WordList.lessCommon);
-    await tester.tap(find.text('Simple'));
+    expect(store.loadSettings().words, {WordList.lessCommon});
+    await tester.tap(find.text('Latin'));
     await tester.pumpAndSettle();
-    expect(store.loadSettings().words, WordList.simple);
+    expect(store.loadSettings().words, {WordList.lessCommon, WordList.latin});
+    await tester.scrollUntilVisible(find.text('English, less common'), -200);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('English, less common'));
+    await tester.pumpAndSettle();
+    expect(store.loadSettings().words, {WordList.latin});
+    await tester.scrollUntilVisible(find.text('Latin'), 200);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Latin'));
+    await tester.pumpAndSettle();
+    expect(store.loadSettings().words, {WordList.latin});
   });
 
   testWidgets('the quiz is the letter quiz until another is picked', (

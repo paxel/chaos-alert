@@ -107,13 +107,33 @@ enum QuizForm {
 /// How many typos the typing quiz lets pass.
 const typosAllowed = 2;
 
-/// Which list the night's word comes from.
-enum WordList {
-  /// Rarer words, the list from before the choice existed.
-  lessCommon,
+/// The language of a word list.
+enum WordLanguage { english, german, latin, french }
 
-  /// Common words, but not basic ones.
-  simple,
+/// A list the night's word can come from; the "Words" setting selects any
+/// number of them.
+enum WordList {
+  /// Rarer English words, the list from before the choice existed.
+  lessCommon(WordLanguage.english),
+
+  /// Common English words, but not basic ones.
+  simple(WordLanguage.english),
+
+  /// Common German words, but not basic ones.
+  germanSimple(WordLanguage.german),
+
+  /// Rarer German words.
+  germanHard(WordLanguage.german),
+
+  /// Common Latin words.
+  latin(WordLanguage.latin),
+
+  /// Common French words, but not basic ones.
+  french(WordLanguage.french);
+
+  const WordList(this.language);
+
+  final WordLanguage language;
 }
 
 /// A folder picked as a sound source, with its subfolders.
@@ -143,7 +163,7 @@ class Settings {
     this.mediumVolume = 0.5,
     this.chime = true,
     this.quiz = QuizForm.letters,
-    this.words = WordList.lessCommon,
+    this.words = const {WordList.lessCommon},
     this.alarmSounds = true,
     this.notificationSounds = true,
     this.songs = true,
@@ -166,8 +186,8 @@ class Settings {
   /// How the quiz asks for the night's word.
   final QuizForm quiz;
 
-  /// Which list the night's word comes from.
-  final WordList words;
+  /// The lists the night's word comes from; never empty.
+  final Set<WordList> words;
 
   // Which sound sources a ring draws from.
   final bool alarmSounds;
@@ -194,7 +214,7 @@ class Settings {
     double? mediumVolume,
     bool? chime,
     QuizForm? quiz,
-    WordList? words,
+    Set<WordList>? words,
     bool? alarmSounds,
     bool? notificationSounds,
     bool? songs,

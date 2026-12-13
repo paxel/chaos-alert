@@ -78,16 +78,24 @@ List<List<String>> letterRounds(
 
 List<String> _letterRound(String right, List<String> words, Random random) {
   final found = right.substring(0, right.length - 1);
+  // Case never tells options apart: a noun's capital "B" and a lowercase
+  // "b" are the same letter.
+  String key(String s) => s.toLowerCase();
+  final taken = {key(right)};
   final candidates = {
     for (final w in words)
       if (w.length >= right.length && w.startsWith(found))
         w.substring(0, right.length),
-  }..remove(right);
-  final distractors = (candidates.toList()..shuffle(random)).take(3).toList();
+  }..removeWhere((c) => key(c) == key(right));
+  final distractors = <String>[];
+  for (final c in candidates.toList()..shuffle(random)) {
+    if (distractors.length == 3) break;
+    if (taken.add(key(c))) distractors.add(c);
+  }
   const letters = 'abcdefghijklmnopqrstuvwxyz';
   final spare = [
     for (final l in letters.split(''))
-      if (!distractors.contains('$found$l') && '$found$l' != right) '$found$l',
+      if (!taken.contains(key('$found$l'))) '$found$l',
   ]..shuffle(random);
   distractors.addAll(spare.take(3 - distractors.length));
   return [right, ...distractors]..shuffle(random);
@@ -132,10 +140,37 @@ List<String> brokenTeethOptions(
 }
 
 /// How many typos [typed] has against [word]: wrong, missing and extra
-/// letters count one each; letter case and spaces around it do not count.
+/// letters count one each; letter case and spaces around it do not count,
+/// and neither does a plain letter for an accented one: "e" for "é", "a"
+/// or "ae" for "ä", "ss" for "ß".
 int typos(String typed, String word) {
   final a = typed.trim().toLowerCase();
   final b = word.toLowerCase();
+  return [for (final fold in _folds) _distance(fold(a), fold(b))].reduce(min);
+}
+
+/// The spellings [typos] accepts: as written, every accent dropped, and
+/// German umlauts written with an e.
+final _folds = <String Function(String)>[
+  (s) => s,
+  (s) => _fold(s, const {}),
+  (s) => _fold(s, const {'ä': 'ae', 'ö': 'oe', 'ü': 'ue'}),
+];
+
+/// Accented letters to their plain spelling.
+const _plain = {
+  'à': 'a', 'á': 'a', 'â': 'a', 'ä': 'a', 'ã': 'a', 'å': 'a', //
+  'æ': 'ae', 'ç': 'c', 'è': 'e', 'é': 'e', 'ê': 'e', 'ë': 'e', //
+  'ì': 'i', 'í': 'i', 'î': 'i', 'ï': 'i', 'ñ': 'n', 'ò': 'o', //
+  'ó': 'o', 'ô': 'o', 'ö': 'o', 'õ': 'o', 'œ': 'oe', 'ù': 'u', //
+  'ú': 'u', 'û': 'u', 'ü': 'u', 'ý': 'y', 'ÿ': 'y', 'ß': 'ss', //
+  'ā': 'a', 'ē': 'e', 'ī': 'i', 'ō': 'o', 'ū': 'u', 'ȳ': 'y',
+};
+
+String _fold(String s, Map<String, String> first) =>
+    s.split('').map((c) => first[c] ?? _plain[c] ?? c).join();
+
+int _distance(String a, String b) {
   var previous = List<int>.generate(b.length + 1, (j) => j);
   for (var i = 1; i <= a.length; i++) {
     final current = List<int>.filled(b.length + 1, 0)..[0] = i;

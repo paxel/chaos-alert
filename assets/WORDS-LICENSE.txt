@@ -255,3 +255,52 @@ and Australian word list.  It is under the following copyright:
   LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY
   OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
   SUCH DAMAGE.
+
+
+The German, French and Latin word lists (assets/words_de_simple.txt,
+assets/words_de_hard.txt, assets/words_fr.txt and assets/words_la.txt) are
+built by tool/build_foreign_words.dart from the sources below. They are
+filtered selections (modified) of these sources and are shared under the
+same licence, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).
+
+Lexique 3.83 (French; used for assets/words_fr.txt):
+
+  Lexique 3.83, by Boris New and Christophe Pallier, with Ronald Peereman,
+  Sophie Dufour, Christian Lachaud and others. http://www.lexique.org
+  "Lexique est distribuée sous une licence CC BY-SA 4.0"
+  Licence: Creative Commons Attribution-ShareAlike 4.0 International,
+  https://creativecommons.org/licenses/by-sa/4.0/
+
+FrequencyWords (German and English subtitle frequencies; used for
+assets/words_de_simple.txt and assets/words_de_hard.txt):
+
+  FrequencyWords, Copyright (c) 2016 Hermit Dave,
+  https://github.com/hermitdave/FrequencyWords (commit 525f9b5), built from
+  the OpenSubtitles2018 corpus (http://opus.nlpl.eu/OpenSubtitles2018.php).
+  "MIT License for code. CC-by-sa-4.0 for content."
+  Licence: Creative Commons Attribution-ShareAlike 4.0 International,
+  https://creativecommons.org/licenses/by-sa/4.0/
+
+Wiktionary, via kaikki.org (German and French; used for
+assets/words_de_simple.txt, assets/words_de_hard.txt and assets/words_fr.txt):
+
+  English Wiktionary, by its contributors, https://en.wiktionary.org,
+  dump of 2026-10-01, as extracted on 2026-10-30 by kaikki.org with
+  Wiktextract (Tatu Ylonen, "Wiktextract: Wiktionary as Machine-Readable
+  Structured Data", LREC 2022), https://kaikki.org
+  "The original texts of Wiktionary entries are dual-licensed to the public
+  under both the Creative Commons Attribution-ShareAlike 4.0 International
+  License (CC-BY-SA) and the GNU Free Documentation License (GFDL)."
+  Licence used here: Creative Commons Attribution-ShareAlike 4.0
+  International, https://creativecommons.org/licenses/by-sa/4.0/
+
+Dickinson College Commentaries Latin Core Vocabulary (Latin; used for
+assets/words_la.txt):
+
+  Latin Core Vocabulary, by Christopher Francese and Meghan Reedy,
+  Dickinson College Commentaries, https://dcc.dickinson.edu/latin-core-list1
+  (downloaded 2026-12-13).
+  "Dickinson College Commentaries by Dickinson College is licensed under a
+  Creative Commons Attribution-ShareAlike License (CC BY-SA)"
+  The site names no licence version (its link points to
+  http://creativecommons.org/licenses/).

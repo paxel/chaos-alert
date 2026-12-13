@@ -31,6 +31,15 @@ String nightLabel(AppLocalizations t, NightRecord night) =>
       NightResult.missed => t.resultMissed,
     };
 
+/// The name of a word list's [language].
+String languageName(AppLocalizations t, WordLanguage language) =>
+    switch (language) {
+      WordLanguage.english => t.languageEnglish,
+      WordLanguage.german => t.languageGerman,
+      WordLanguage.latin => t.languageLatin,
+      WordLanguage.french => t.languageFrench,
+    };
+
 /// One small square per night, oldest first.
 class ResultStrip extends StatelessWidget {
   const ResultStrip({super.key, required this.nights});

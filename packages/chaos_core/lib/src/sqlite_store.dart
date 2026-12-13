@@ -106,10 +106,7 @@ class SqliteStore implements Store {
       mediumVolume: (m['mediumVolume'] as num?)?.toDouble() ?? d.mediumVolume,
       chime: m['chime'] as bool? ?? d.chime,
       quiz: _quiz(m) ?? d.quiz,
-      words: switch (m['words']) {
-        final String name => WordList.values.asNameMap()[name] ?? d.words,
-        _ => d.words,
-      },
+      words: _words(m) ?? d.words,
       alarmSounds: m['alarmSounds'] as bool? ?? d.alarmSounds,
       notificationSounds:
           m['notificationSounds'] as bool? ?? d.notificationSounds,
@@ -121,6 +118,20 @@ class SqliteStore implements Store {
             SoundFolder(uri: uri, name: name, on: f['on'] as bool? ?? true),
       ],
     );
+  }
+
+  /// The selected word lists; before several could be selected, one name.
+  static Set<WordList>? _words(Map<String, Object?> m) {
+    final names = WordList.values.asNameMap();
+    final words = switch (m['words']) {
+      final String name => {?names[name]},
+      final List<Object?> list => {
+        for (final name in list)
+          if (name is String) ?names[name],
+      },
+      _ => <WordList>{},
+    };
+    return words.isEmpty ? null : words;
   }
 
   /// Before the broken teeth quiz, the "Easier quiz" switch chose between
@@ -146,7 +157,7 @@ class SqliteStore implements Store {
       'mediumVolume': settings.mediumVolume,
       'chime': settings.chime,
       'quiz': settings.quiz.name,
-      'words': settings.words.name,
+      'words': [for (final w in settings.words) w.name],
       'alarmSounds': settings.alarmSounds,
       'notificationSounds': settings.notificationSounds,
       'songs': settings.songs,
