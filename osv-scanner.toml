@@ -82,3 +82,17 @@ ecosystem = "Pub"
 license.override = ["BSD-3-Clause"]
 effectiveUntil = 2027-06-13
 reason = "pub.dev names no licence for the locked 0.4.2, which it no longer analyses; the package is in dart-lang/tools under BSD-3-Clause."
+
+[[PackageOverrides]]
+name = "archive"
+ecosystem = "Pub"
+license.override = ["MIT"]
+effectiveUntil = 2027-06-13
+reason = "pub.dev names no licence for the locked 4.7.1, which it no longer analyses; the package's LICENSE file is MIT."
+
+[[PackageOverrides]]
+name = "image"
+ecosystem = "Pub"
+license.override = ["MIT"]
+effectiveUntil = 2027-06-13
+reason = "pub.dev names no licence for the locked 4.13.1, which it no longer analyses; the package's LICENSE file is MIT."
