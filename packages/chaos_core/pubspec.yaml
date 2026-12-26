@@ -7,7 +7,7 @@ environment:
   sdk: ^3.13.4
 
 dependencies:
-  sqlite3: ^3.0.0
+  sqlite3: ^3.9.3
 
 dev_dependencies:
   lints: ^6.0.0
