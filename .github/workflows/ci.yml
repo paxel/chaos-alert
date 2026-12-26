@@ -29,10 +29,10 @@ permissions:
 
 jobs:
   vulns:
-    uses: paxel/gates/.github/workflows/vulns.yml@88697f427610f1c7c74d8842666aec8960d4f3fe # gates#108, before v1.8.0
+    uses: paxel/gates/.github/workflows/vulns.yml@88697f427610f1c7c74d8842666aec8960d4f3fe # v1.8.0
 
   dart:
-    uses: paxel/gates/.github/workflows/dart.yml@88697f427610f1c7c74d8842666aec8960d4f3fe # gates#108, before v1.8.0
+    uses: paxel/gates/.github/workflows/dart.yml@88697f427610f1c7c74d8842666aec8960d4f3fe # v1.8.0
     # The core first: the app's analysis walks packages/chaos_core too, and its tests resolve
     # package:test only once the core's own `pub get` has run.
     with:
@@ -90,7 +90,7 @@ jobs:
 
   sonar:
     needs: [dart, apk]
-    uses: paxel/gates/.github/workflows/sonar.yml@88697f427610f1c7c74d8842666aec8960d4f3fe # gates#108, before v1.8.0
+    uses: paxel/gates/.github/workflows/sonar.yml@88697f427610f1c7c74d8842666aec8960d4f3fe # v1.8.0
     permissions:
       contents: read
       id-token: write

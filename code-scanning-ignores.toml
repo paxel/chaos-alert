@@ -44,17 +44,6 @@ ignoreUntil = 2026-12-30
 reason = """The repository was created on 2026-10-01; Scorecard flags every repository younger \
 than 90 days, whatever its activity. The finding ends by itself on 2026-12-30."""
 
-# The same young repository: Scorecard's SASTID counts only pull requests merged with SAST, and
-# the first commits went straight to summer. Same date as MaintainedID; by then pull requests
-# carry CodeQL and SonarQube Cloud.
-[[IgnoredAlerts]]
-tool = "Scorecard"
-rule = "SASTID"
-ignoreUntil = 2026-12-30
-reason = """Scorecard counts only pull requests merged with SAST; the first commits of the \
-repository were pushed directly. CodeQL and SonarQube Cloud run on every push and pull \
-request, and the finding clears once changes arrive through pull requests."""
-
 # Scorecard knows no Dart fuzzer, so the weekly run of fuzz.yml with stack: dart still scores 0.
 [[IgnoredAlerts]]
 tool = "Scorecard"
